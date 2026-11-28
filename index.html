@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>ExamPrep Studio</title>
+<link rel="icon" href="./icon/icon.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          accent: { DEFAULT: '#6c8ef5', dark: '#4f6ee8' },
+        },
+      },
+    },
+  };
+</script>
+<style>
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Inter',sans-serif}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:#9aa3c0;border-radius:99px}
+  .dark ::-webkit-scrollbar-thumb{background:#4a5068}
+  @keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .spinner{border:3px solid rgba(108,142,245,0.2);border-top-color:#6c8ef5;border-radius:50%;animation:spin .8s linear infinite}
+  .toast-anim{animation:slideIn .3s ease}
+  textarea{resize:vertical}
+  .preview-box{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.7}
+</style>
+</head>
+<body class="bg-slate-50 dark:bg-[#0f1117] text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
+<div id="app" class="min-h-screen flex flex-col"></div>
+
+<script src="./script.js"></script>
+</body>
+</html>
