@@ -11,7 +11,7 @@ Live: https://exampreparationstudio.online/
 - **Formulas as pictures**: equations that aren't real text (Word math objects) are cut out of the page as images, with the answer marks hidden.
 - **Random exams** from any question range (Fisher–Yates shuffle), with a "show answer" toggle.
 - **Review** with wrong answers first, plus a full history of attempts.
-- **Three languages**: Azərbaycanca (default), Русский, English. The choice is remembered, and `?lang=ru` works too.
+- **Three languages**: English (first visit), Azərbaycanca, Русский. The choice is remembered, and `?lang=az` / `?lang=ru` links work too.
 - **Mobile-first** layout with a bottom tab bar on phones, keyboard shortcuts on desktop (← →, A–E / 1–5), and light and dark themes.
 
 ## Project layout

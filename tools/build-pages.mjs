@@ -99,7 +99,8 @@ function page(p) {
   const url = SITE + p.urlPath;
   const isGuide = p.kind === 'guide';
   const T = L[p.lang];
-  const toolPath = p.lang === 'az' ? '' : `?lang=${p.lang}`;
+  const toolPath = `?lang=${p.lang}`;   // the tool opens in the page's language (its own default is English)
+  const ogImage = SITE + (p.lang === 'en' ? 'og-image.png' : `og-image-${p.lang}.png`);
   const isGuideIndex = p.urlPath === T.guidesPath;
   const crumbs = [{ name: T.home, path: toolPath }];
   if (isGuide || isGuideIndex) crumbs.push({ name: T.guides, path: T.guidesPath });
@@ -117,7 +118,7 @@ function page(p) {
     inLanguage: p.lang,
     datePublished: p.published || p.updated,
     dateModified: p.updated,
-    image: SITE + 'og-image.png',
+    image: ogImage,
     mainEntityOfPage: url,
     author: { '@type': 'Organization', name: 'ExamPrep Studio', url: SITE },
     publisher: { '@type': 'Organization', name: 'ExamPrep Studio', logo: { '@type': 'ImageObject', url: SITE + 'icon/icon-512.png' } },
@@ -170,14 +171,14 @@ ${alts.length > 1 ? alts.map(a => `<link rel="alternate" hreflang="${a.lang}" hr
 <meta property="og:title" content="${esc(p.title)}">
 <meta property="og:description" content="${esc(p.description)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}og-image.png">
+<meta property="og:image" content="${ogImage}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="${T.locale}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(p.title)}">
 <meta name="twitter:description" content="${esc(p.description)}">
-<meta name="twitter:image" content="${SITE}og-image.png">
+<meta name="twitter:image" content="${ogImage}">
 <link rel="icon" href="${base}icon/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="${base}icon/apple-touch-icon.png">
 <link rel="manifest" href="${base}manifest.webmanifest">
