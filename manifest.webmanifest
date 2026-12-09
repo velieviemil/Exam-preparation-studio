@@ -1,8 +1,8 @@
 {
   "name": "ExamPrep Studio",
   "short_name": "ExamPrep",
-  "description": "Test PDF-ini sınaq imtahanına çevir. PDF cihazından çıxmır.",
-  "lang": "az",
+  "description": "Turn your test PDF into a practice exam. Your PDF never leaves your device.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

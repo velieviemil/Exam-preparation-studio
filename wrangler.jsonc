@@ -1,0 +1,10 @@
+// Cloudflare hosting config (Workers static assets). The site has no build step:
+// every file in this folder is served as-is, except what .assetsignore lists.
+{
+  "name": "exampreparationstudio",
+  "compatibility_date": "2026-12-09",
+  "assets": {
+    "directory": "./",
+    "not_found_handling": "404-page"
+  }
+}

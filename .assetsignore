@@ -1,0 +1,12 @@
+# Files in the repo that must NOT be published on the website
+**/.git
+**/node_modules
+**/.DS_Store
+.github
+.gitignore
+_pages
+tools
+wrangler.jsonc
+README.md
+LICENSE
+CNAME

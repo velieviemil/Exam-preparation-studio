@@ -579,15 +579,14 @@ const STRINGS = {
 
 /* ── Current language ──────────────────────────────────────────────────── */
 function detectLang() {
+  // A link's ?lang= wins, then the visitor's own earlier choice. First visit: English.
   try {
     const q = new URLSearchParams(location.search).get('lang');
     if (q && LANGS[q]) return q;
     const saved = localStorage.getItem('examprep_lang');
     if (saved && LANGS[saved]) return saved;
   } catch (e) { /* storage blocked */ }
-  const nav = (navigator.languages || [navigator.language || 'az']).map(l => String(l).slice(0, 2).toLowerCase());
-  for (const l of nav) { if (l === 'az' || l === 'tr') return 'az'; if (LANGS[l]) return l; }
-  return 'az';
+  return 'en';
 }
 
 let LANG = detectLang();

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="az">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
 <!-- ── Version: the ONLY place to change it (tools/site.mjs updates the ?v= stamps too) ── -->
 <script>
-const APP_VERSION = '1.1';
+const APP_VERSION = '1.2';
 // Set theme + language before first paint (no flash).
 (function () {
   try {
@@ -14,14 +14,14 @@ const APP_VERSION = '1.1';
     if (th !== 'dark' && th !== 'light') th = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     if (th === 'dark') document.documentElement.classList.add('dark');
     var l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('examprep_lang');
-    if (l === 'az' || l === 'ru' || l === 'en') document.documentElement.lang = l;
+    if (l === 'az' || l === 'ru' || l === 'en') document.documentElement.lang = l;  // default stays "en"
   } catch (e) {}
 })();
 </script>
 
-<title>ExamPrep Studio — test PDF-ini sınaq imtahanına çevir</title>
+<title>ExamPrep Studio — turn your test PDF into a practice exam</title>
 <meta name="claude:search" content="A study tool that turns a university test-bank PDF in the bullet and check-mark format into a randomized practice exam. Students upload their own PDF, pick a question range, answer multiple-choice questions and review wrong answers first. Calm blush-cream and periwinkle interface in Azerbaijani, Russian and English, similar to a flashcard or mock-exam app.">
-<meta name="description" content="Universitet test bazanı (• / √ formatında PDF) yüklə və təsadüfi 50 sualla sınaq imtahanı ver. Pulsuz, qeydiyyatsız, telefonda işləyir. PDF cihazından çıxmır.">
+<meta name="description" content="Upload your university test bank (a PDF in the • / √ format) and take a practice exam with 50 random questions. Free, no sign-up, works on your phone. Available in Azerbaijani, Russian and English. Your PDF never leaves your device.">
 <link rel="canonical" href="https://exampreparationstudio.online/">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#f6f0eb" media="(prefers-color-scheme: light)">
@@ -31,30 +31,32 @@ const APP_VERSION = '1.1';
 <!-- Share previews (Telegram, WhatsApp, Facebook, X) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ExamPrep Studio">
-<meta property="og:title" content="ExamPrep Studio — test PDF-ini sınaq imtahanına çevir">
-<meta property="og:description" content="Test bazanı yüklə, seçdiyin aralıqdan təsadüfi suallarla məşq et və səhvlərini əvvəlcə gör. Pulsuz və qeydiyyatsız.">
+<meta property="og:title" content="ExamPrep Studio — turn your test PDF into a practice exam">
+<meta property="og:description" content="Upload your test bank, practise with random questions from the range you choose and see your mistakes first. Free, no sign-up.">
 <meta property="og:url" content="https://exampreparationstudio.online/">
 <meta property="og:image" content="https://exampreparationstudio.online/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ExamPrep Studio: test PDF-ini sınaq imtahanına çevir">
-<meta property="og:locale" content="az_AZ">
+<meta property="og:image:alt" content="ExamPrep Studio: turn your test PDF into a practice exam">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="az_AZ">
 <meta property="og:locale:alternate" content="ru_RU">
-<meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ExamPrep Studio — test PDF-ini sınaq imtahanına çevir">
-<meta name="twitter:description" content="Test bazanı yüklə, təsadüfi suallarla məşq et və səhvlərini əvvəlcə gör.">
+<meta name="twitter:title" content="ExamPrep Studio — turn your test PDF into a practice exam">
+<meta name="twitter:description" content="Upload your test bank, practise with random questions and see your mistakes first.">
 <meta name="twitter:image" content="https://exampreparationstudio.online/og-image.png">
 
 <!-- Icons + install -->
-<link rel="icon" href="./icon/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="./icon/apple-touch-icon.png">
+<link rel="icon" href="./favicon.ico" sizes="48x48">
+<link rel="icon" href="./icon/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="icon" href="./icon/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="./icon/apple-touch-icon.png" sizes="180x180">
 <link rel="manifest" href="./manifest.webmanifest">
 
 <!-- Fonts and styles (self-hosted, no CDN) -->
 <link rel="preload" href="./assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./assets/css/styles.css?v=1.1">
+<link rel="stylesheet" href="./assets/css/styles.css?v=1.2">
 
 <!-- Google AdSense (needed for site verification; ad slots stay hidden until approval, see ads.js) -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8544355391343388" crossorigin="anonymous"></script>
@@ -69,21 +71,20 @@ const APP_VERSION = '1.1';
       "url": "https://exampreparationstudio.online/",
       "applicationCategory": "EducationalApplication",
       "operatingSystem": "Any",
-      "inLanguage": ["az", "ru", "en"],
-      "description": "Universitet test bazasını (• / √ formatında PDF) sınaq imtahanına çevirən pulsuz brauzer alətidir. PDF cihazdan çıxmır.",
+      "inLanguage": ["en", "az", "ru"],
+      "description": "A free browser tool that turns a university test bank (a PDF in the • / √ format) into a practice exam. Your PDF never leaves your device.",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "AZN" }
     },
     {
       "@type": "FAQPage",
-      "inLanguage": "az",
+      "inLanguage": "en",
       "mainEntity": [
-        { "@type": "Question", "name": "Pulsuzdur?", "acceptedAnswer": { "@type": "Answer", "text": "Bəli. Hər şey hesab açmadan brauzerində işləyir." } },
-        { "@type": "Question", "name": "Telefonda işləyir?", "acceptedAnswer": { "@type": "Answer", "text": "Bəli. Saytı aç, PDF-i fayllarından seç və məşq et. Səhifəni bağlasan da irəliləyişin yadda qalır." } },
-        { "@type": "Question", "name": "Test bazasını haradan tapım?", "acceptedAnswer": { "@type": "Answer", "text": "Universitetindən, müəllimindən və ya qrupundan. ExamPrep yalnız özün açdığın faylları oxuyur." } },
-        { "@type": "Question", "name": "Niyə bəzi suallar şəkil kimi görünür?", "acceptedAnswer": { "@type": "Answer", "text": "Word-un düstur redaktoru ilə yazılmış düsturlar PDF-də əsl mətn deyil, ona görə ExamPrep səhifənin həmin hissəsini şəkil kimi kəsir. Cavab işarələri gizlədilir." } }
+        { "@type": "Question", "name": "Is it free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Everything works in your browser without an account." } },
+        { "@type": "Question", "name": "Does it work on a phone?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Open the site, choose the PDF from your files and practice. Your progress is saved even if you close the tab." } },
+        { "@type": "Question", "name": "Where do I get a test bank?", "acceptedAnswer": { "@type": "Answer", "text": "From your university, teacher or group. ExamPrep only reads files you open yourself." } },
+        { "@type": "Question", "name": "Why are some questions shown as pictures?", "acceptedAnswer": { "@type": "Answer", "text": "Formulas made with Word's equation editor are not real text in a PDF, so ExamPrep cuts that part of the page out as a picture. The answer marks are hidden." } }
       ]
-    }
-  ]
+    }  ]
 }
 </script>
 </head>
@@ -93,17 +94,17 @@ const APP_VERSION = '1.1';
   <main class="page">
     <section class="hero">
       <div class="hero__text">
-        <h1 class="hero__title">Test <span class="nowrap">PDF-ini</span> sınaq imtahanına çevir</h1>
-        <p class="hero__lead">• / √ formatında olan test bazanı yüklə. ExamPrep seçdiyin aralıqdan təsadüfi suallar götürür, cavablarını yoxlayır və əvvəlcə səhvlərini göstərir.</p>
-        <noscript><p class="hero__lead"><strong>Saytın işləməsi üçün brauzerdə JavaScript-i aç.</strong></p></noscript>
+        <h1 class="hero__title">Turn your test PDF into a practice exam</h1>
+        <p class="hero__lead">Upload a test bank in the • / √ format. ExamPrep picks random questions from the range you choose, checks your answers and shows your mistakes first.</p>
+        <noscript><p class="hero__lead"><strong>Please turn on JavaScript in your browser to use the site.</strong></p></noscript>
       </div>
     </section>
   </main>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
-<script src="./ads.js?v=1.1" defer></script>
-<script src="./i18n.js?v=1.1" defer></script>
-<script src="./script.js?v=1.1" defer></script>
+<script src="./ads.js?v=1.2" defer></script>
+<script src="./i18n.js?v=1.2" defer></script>
+<script src="./script.js?v=1.2" defer></script>
 </body>
 </html>
