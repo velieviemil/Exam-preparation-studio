@@ -732,12 +732,25 @@ const REPORT_EMAIL = 'findwrappedtwin@gmail.com';
 const REPORT_ENDPOINT = 'https://formsubmit.co/ajax/' + REPORT_EMAIL;
 let report = { email: '', msg: '', status: 'idle', error: '' };   // idle | sending | sent | failed
 
-// Guide pages (static, Azerbaijani) built by tools/build-pages.mjs from _pages/beledci/.
-const GUIDES = [
-  { path: 'beledci/sinaq-imtahanina-hazirliq/', title: 'Test imtahanına necə hazırlaşmaq olar', text: 'Test bazasını hissələrə bölmək, hər gün 50 sualla məşq etmək və səhvləri düzgün təkrarlamaq üçün sadə plan.' },
-  { path: 'beledci/test-bazasini-sinaqa-cevirmek/', title: 'Test bazası PDF-ini sınağa necə çevirmək olar', text: 'PDF-i açmaqdan nəticələri yoxlamağa qədər addım-addım təlimat, telefonda və kompüterdə.' },
-  { path: 'beledci/pdf-formati-ve-problemler/', title: 'PDF formatı: tez-tez rast gəlinən problemlər', text: '√ işarəsi tapılmırsa, düsturlar boş görünürsə və ya sual buraxılıbsa nə etməli.' },
-];
+// Guide pages (static) built by tools/build-pages.mjs from _pages/. One list per language.
+const GUIDES = {
+  az: { index: 'beledci/', items: [
+    { path: 'beledci/sinaq-imtahanina-hazirliq/', title: 'Test imtahanına necə hazırlaşmaq olar', text: 'Test bazasını hissələrə bölmək, hər gün 50 sualla məşq etmək və səhvləri düzgün təkrarlamaq üçün sadə plan.' },
+    { path: 'beledci/test-bazasini-sinaqa-cevirmek/', title: 'Test bazası PDF-ini sınağa necə çevirmək olar', text: 'PDF-i açmaqdan nəticələri yoxlamağa qədər addım-addım təlimat, telefonda və kompüterdə.' },
+    { path: 'beledci/pdf-formati-ve-problemler/', title: 'PDF formatı: tez-tez rast gəlinən problemlər', text: '√ işarəsi tapılmırsa, düsturlar boş görünürsə və ya sual buraxılıbsa nə etməli.' },
+  ] },
+  ru: { index: 'ru/rukovodstva/', items: [
+    { path: 'ru/rukovodstva/podgotovka-k-testovomu-ekzamenu/', title: 'Как подготовиться к тестовому экзамену', text: 'Простой план: разделить тестовую базу на части, решать по 50 вопросов в день и правильно повторять ошибки.' },
+    { path: 'ru/rukovodstva/kak-prevratit-testovuyu-bazu-v-test/', title: 'Как превратить тестовую базу в PDF в пробный тест', text: 'Пошаговая инструкция от открытия PDF до разбора результатов, на телефоне и компьютере.' },
+    { path: 'ru/rukovodstva/format-pdf-i-problemy/', title: 'Формат PDF: частые проблемы', text: 'Что делать, если не находится √, формулы пустые или вопрос пропущен.' },
+  ] },
+  en: { index: 'en/guides/', items: [
+    { path: 'en/guides/how-to-prepare-for-a-test-exam/', title: 'How to prepare for a test exam', text: 'A simple plan: split the test bank into ranges, practise 50 questions a day and review your mistakes the right way.' },
+    { path: 'en/guides/turn-a-test-bank-pdf-into-a-quiz/', title: 'How to turn a test bank PDF into a quiz', text: 'Step-by-step instructions from opening the PDF to reviewing your results, on phone and computer.' },
+    { path: 'en/guides/pdf-format-and-common-problems/', title: 'PDF format: common problems', text: 'What to do if the √ isn\'t found, formulas look empty or a question was skipped.' },
+  ] },
+};
+const guidesFor = () => GUIDES[LANG] || GUIDES.az;
 
 function adSlot(name) {
   return typeof adSlotHtml === 'function' ? adSlotHtml(name, escapeHtml(t('ad.label'))) : '';
@@ -911,11 +924,10 @@ function renderInfoPanel() {
       <section class="section" aria-labelledby="guides-title">
         <div class="row-between section__headrow">
           <h2 class="section__title" id="guides-title">${escapeHtml(t('guides.title'))}</h2>
-          <a class="link-more" href="./beledci/">${escapeHtml(t('guides.all'))}${icon('right')}</a>
+          <a class="link-more" href="./${guidesFor().index}">${escapeHtml(t('guides.all'))}${icon('right')}</a>
         </div>
-        ${t('guides.note') ? `<p class="muted small guides-note">${escapeHtml(t('guides.note'))}</p>` : ''}
         <ul class="guide-list">
-          ${GUIDES.map(g => `<li><a class="guide-card" href="./${g.path}" lang="az">
+          ${guidesFor().items.map(g => `<li><a class="guide-card" href="./${g.path}">
             <span class="guide-card__title">${escapeHtml(g.title)}</span>
             <span class="guide-card__text">${escapeHtml(g.text)}</span>
             <span class="guide-card__more">${escapeHtml(t('guides.read'))}${icon('right')}</span>
@@ -927,7 +939,7 @@ function renderInfoPanel() {
 
       <footer class="site-footer">
         <nav class="site-footer__links" aria-label="${escapeHtml(t('footer.guides'))}">
-          <a href="./beledci/">${escapeHtml(t('footer.guides'))}</a>
+          <a href="./${guidesFor().index}">${escapeHtml(t('footer.guides'))}</a>
           <a href="./mexfilik-siyaseti/">${escapeHtml(t('footer.privacy'))}</a>
           <a href="./istifade-sertleri/">${escapeHtml(t('footer.terms'))}</a>
           <a href="./elaqe/">${escapeHtml(t('footer.contact'))}</a>

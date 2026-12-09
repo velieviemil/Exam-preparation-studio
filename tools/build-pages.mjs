@@ -23,11 +23,32 @@ const VERSION = home.match(/const APP_VERSION = '([^']+)'/)[1];
 const ADSENSE = (home.match(/adsbygoogle\.js\?client=(ca-pub-\d+)/) || [])[1] || '';
 const TODAY = new Date().toISOString().slice(0, 10);
 
+const L = {
+  az: { locale: 'az_AZ', home: 'Ana səhifə', guides: 'Bələdçilər', guidesPath: 'beledci/', tool: 'Alət', read: 'Oxu', other: 'Digər bələdçilər',
+        updated: 'Yenilənib', readTime: n => `oxuma vaxtı ${n} dəq`, theme: 'Temanı dəyiş', crumbsLabel: 'Səhifə yolu', siteNav: 'Sayt',
+        ctaTitle: 'Test PDF-ini indi sınağa çevir', ctaText: 'Pulsuzdur, qeydiyyat tələb etmir və PDF cihazından çıxmır.', ctaBtn: 'PDF seç',
+        privacy: 'Məxfilik siyasəti', terms: 'İstifadə şərtləri', contact: 'Əlaqə', more: 'Əlavə səhifələr',
+        foot: 'ExamPrep Studio heç bir universitet test bazasını saxlamır. PDF faylın yalnız sənin cihazında oxunur.',
+        months: ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'], langs: 'Dil' },
+  ru: { locale: 'ru_RU', home: 'Главная', guides: 'Руководства', guidesPath: 'ru/rukovodstva/', tool: 'Инструмент', read: 'Читать', other: 'Другие руководства',
+        updated: 'Обновлено', readTime: n => `чтение ${n} мин`, theme: 'Сменить тему', crumbsLabel: 'Навигация', siteNav: 'Сайт',
+        ctaTitle: 'Превратите тестовый PDF в пробный экзамен', ctaText: 'Бесплатно, без регистрации, PDF не покидает устройство.', ctaBtn: 'Выбрать PDF',
+        privacy: 'Политика конфиденциальности (az)', terms: 'Условия использования (az)', contact: 'Контакты (az)', more: 'Другие страницы',
+        foot: 'ExamPrep Studio не хранит тестовые базы университетов. Ваш PDF читается только на вашем устройстве.',
+        months: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'], langs: 'Язык' },
+  en: { locale: 'en_US', home: 'Home', guides: 'Guides', guidesPath: 'en/guides/', tool: 'Tool', read: 'Read', other: 'More guides',
+        updated: 'Updated', readTime: n => `${n} min read`, theme: 'Change theme', crumbsLabel: 'Breadcrumb', siteNav: 'Site',
+        ctaTitle: 'Turn your test PDF into a practice exam now', ctaText: 'Free, no sign-up, and your PDF never leaves your device.', ctaBtn: 'Choose PDF',
+        privacy: 'Privacy policy (az)', terms: 'Terms of use (az)', contact: 'Contact (az)', more: 'More pages',
+        foot: 'ExamPrep Studio does not host any university test banks. Your PDF is read only on your device.',
+        months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], langs: 'Language' },
+};
+
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const azDate = iso => {
-  const m = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'];
+const fmtDate = (iso, lang) => {
   const [y, mo, d] = iso.split('-').map(Number);
-  return `${d} ${m[mo - 1]} ${y}`;
+  const m = L[lang].months[mo - 1];
+  return lang === 'en' ? `${d} ${m} ${y}` : `${d} ${m} ${y}`;
 };
 
 function walk(dir) {
@@ -45,9 +66,11 @@ const pages = walk(SRC).map(file => {
   const meta = JSON.parse(m[1]);
   const rel = relative(SRC, file).split(sep).join('/').replace(/\.html$/, '');
   const urlPath = rel === 'index' ? '' : (rel.endsWith('/index') ? rel.slice(0, -5) : rel + '/');
-  return { ...meta, body: raw.slice(m[0].length), urlPath, out: join(ROOT, urlPath, 'index.html') };
+  return { lang: 'az', ...meta, body: raw.slice(m[0].length), urlPath, out: join(ROOT, urlPath, 'index.html') };
 });
-const guides = pages.filter(p => p.kind === 'guide').sort((a, b) => (a.order || 0) - (b.order || 0));
+const guidesIn = lang => pages.filter(p => p.kind === 'guide' && p.lang === lang).sort((a, b) => (a.order || 0) - (b.order || 0));
+// Translations of the same page share a "group"; they link to each other (hreflang).
+const alternates = p => p.group ? pages.filter(q => q.group === p.group) : [p];
 
 // ── Shared pieces ────────────────────────────────────────────────────────
 const ICON = {
@@ -58,12 +81,12 @@ const ICON = {
 };
 const icon = (n, cls = '') => `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON[n]}</svg>`;
 
-function guideCards(base, exclude) {
-  return `<ul class="guide-list">${guides.filter(g => g !== exclude).map(g => `
+function guideCards(base, lang, exclude) {
+  return `<ul class="guide-list">${guidesIn(lang).filter(g => g !== exclude).map(g => `
     <li><a class="guide-card" href="${base}${g.urlPath}">
       <span class="guide-card__title">${esc(g.h1 || g.title)}</span>
       <span class="guide-card__text">${esc(g.summary || g.description)}</span>
-      <span class="guide-card__more">Oxu ${icon('right')}</span>
+      <span class="guide-card__more">${L[lang].read} ${icon('right')}</span>
     </a></li>`).join('')}</ul>`;
 }
 
@@ -72,9 +95,13 @@ function page(p) {
   const base = depth ? '../'.repeat(depth) : './';
   const url = SITE + p.urlPath;
   const isGuide = p.kind === 'guide';
-  const crumbs = [{ name: 'Ana səhifə', path: '' }];
-  if (isGuide || p.urlPath === 'beledci/') crumbs.push({ name: 'Bələdçilər', path: 'beledci/' });
-  if (p.urlPath !== 'beledci/') crumbs.push({ name: p.crumb || p.h1 || p.title, path: p.urlPath });
+  const T = L[p.lang];
+  const toolPath = p.lang === 'az' ? '' : `?lang=${p.lang}`;
+  const isGuideIndex = p.urlPath === T.guidesPath;
+  const crumbs = [{ name: T.home, path: toolPath }];
+  if (isGuide || isGuideIndex) crumbs.push({ name: T.guides, path: T.guidesPath });
+  if (!isGuideIndex) crumbs.push({ name: p.crumb || p.h1 || p.title, path: p.urlPath });
+  const alts = alternates(p);
 
   const ld = [{
     '@type': 'BreadcrumbList',
@@ -84,7 +111,7 @@ function page(p) {
     '@type': 'Article',
     headline: p.h1 || p.title,
     description: p.description,
-    inLanguage: 'az',
+    inLanguage: p.lang,
     datePublished: p.published || p.updated,
     dateModified: p.updated,
     image: SITE + 'og-image.png',
@@ -92,31 +119,32 @@ function page(p) {
     author: { '@type': 'Organization', name: 'ExamPrep Studio', url: SITE },
     publisher: { '@type': 'Organization', name: 'ExamPrep Studio', logo: { '@type': 'ImageObject', url: SITE + 'icon/icon-512.png' } },
   });
-  else ld.push({ '@type': 'WebPage', name: p.title, description: p.description, inLanguage: 'az', url });
+  else ld.push({ '@type': 'WebPage', name: p.title, description: p.description, inLanguage: p.lang, url });
 
   let body = p.body
-    .replace('<!--GUIDE_LIST-->', guideCards(base))
+    .replace('<!--GUIDE_LIST-->', guideCards(base, p.lang))
+    .replace(/\{\{TOOL\}\}/g, base + toolPath)
     .replace(/\{\{BASE\}\}/g, base)
     .replace(/\{\{SITE\}\}/g, SITE)
     .replace(/\{\{SITE_HOST\}\}/g, new URL(SITE).host);
 
   const related = isGuide ? `
       <section class="doc__related" aria-labelledby="related-title">
-        <h2 id="related-title">Digər bələdçilər</h2>
-        ${guideCards(base, p)}
+        <h2 id="related-title">${T.other}</h2>
+        ${guideCards(base, p.lang, p)}
       </section>` : '';
 
   const cta = (isGuide || p.cta) ? `
       <aside class="doc__cta">
         <div>
-          <p class="doc__cta-title">Test PDF-ini indi sınağa çevir</p>
-          <p class="muted">Pulsuzdur, qeydiyyat tələb etmir və PDF cihazından çıxmır.</p>
+          <p class="doc__cta-title">${T.ctaTitle}</p>
+          <p class="muted">${T.ctaText}</p>
         </div>
-        <a class="btn btn--primary btn--lg" href="${base}">${icon('upload')}PDF seç</a>
+        <a class="btn btn--primary btn--lg" href="${base}${toolPath}">${icon('upload')}${T.ctaBtn}</a>
       </aside>` : '';
 
   return `<!DOCTYPE html>
-<html lang="az">
+<html lang="${p.lang}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -129,6 +157,7 @@ try { var th = localStorage.getItem('examprep_theme');
 <title>${esc(p.title)}</title>
 <meta name="description" content="${esc(p.description)}">
 <link rel="canonical" href="${url}">
+${alts.length > 1 ? alts.map(a => `<link rel="alternate" hreflang="${a.lang}" href="${SITE}${a.urlPath}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${SITE}${(alts.find(a => a.lang === 'az') || p).urlPath}">` : ''}
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#f6f0eb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)">
@@ -141,7 +170,7 @@ try { var th = localStorage.getItem('examprep_theme');
 <meta property="og:image" content="${SITE}og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:locale" content="az_AZ">
+<meta property="og:locale" content="${T.locale}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(p.title)}">
 <meta name="twitter:description" content="${esc(p.description)}">
@@ -158,22 +187,23 @@ ${JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }, null, 2)}
 <body data-view="doc">
 <header class="topbar">
   <div class="topbar__inner">
-    <a class="brand" href="${base}">
+    <a class="brand" href="${base}${toolPath}">
       <img class="brand__mark" src="${base}icon/icon-64.png" width="32" height="32" alt="">
       <span class="brand__name">ExamPrep</span>
     </a>
-    <nav class="doc-nav" aria-label="Sayt">
-      <a href="${base}beledci/"${p.urlPath.startsWith('beledci/') ? ' aria-current="page"' : ''}>Bələdçilər</a>
-      <a href="${base}" class="doc-nav__tool">Alət</a>
+    <nav class="doc-nav" aria-label="${T.siteNav}">
+      <a href="${base}${T.guidesPath}"${isGuideIndex ? ' aria-current="page"' : ''}>${T.guides}</a>
+      <a href="${base}${toolPath}" class="doc-nav__tool">${T.tool}</a>
     </nav>
     <div class="tools">
-      <button type="button" class="icon-btn" id="theme-btn" aria-label="Temanı dəyiş">${icon('moon', 'only-light')}${icon('sun', 'only-dark')}</button>
+      ${alts.length > 1 ? `<nav class="doc-langs" aria-label="${T.langs}">${['az', 'ru', 'en'].map(l => { const a = alts.find(x => x.lang === l); return a ? `<a href="${base}${a.urlPath}" lang="${l}" hreflang="${l}"${l === p.lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>` : ''; }).join('')}</nav>` : ''}
+      <button type="button" class="icon-btn" id="theme-btn" aria-label="${T.theme}">${icon('moon', 'only-light')}${icon('sun', 'only-dark')}</button>
     </div>
   </div>
 </header>
 
 <main class="page page--doc">
-  <nav class="crumbs" aria-label="Səhifə yolu">
+  <nav class="crumbs" aria-label="${T.crumbsLabel}">
     <ol>${crumbs.map((c, i) => i === crumbs.length - 1
       ? `<li aria-current="page">${esc(c.name)}</li>`
       : `<li><a href="${base}${c.path}">${esc(c.name)}</a></li>`).join('')}</ol>
@@ -182,7 +212,7 @@ ${JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }, null, 2)}
     <header class="doc__head">
       <h1>${esc(p.h1 || p.title)}</h1>
       ${p.lead ? `<p class="doc__lead">${esc(p.lead)}</p>` : ''}
-      ${p.updated ? `<p class="doc__meta">Yenilənib: <time datetime="${p.updated}">${azDate(p.updated)}</time>${p.readMin ? `, oxuma vaxtı ${p.readMin} dəq` : ''}</p>` : ''}
+      ${p.updated ? `<p class="doc__meta">${T.updated}: <time datetime="${p.updated}">${fmtDate(p.updated, p.lang)}</time>${p.readMin ? `, ${T.readTime(p.readMin)}` : ''}</p>` : ''}
     </header>
     <div class="doc__body">
 ${body.trim()}
@@ -195,13 +225,13 @@ ${body.trim()}
 
 <footer class="site-foot">
   <div class="site-foot__inner">
-    <nav class="site-foot__links" aria-label="Əlavə səhifələr">
-      <a href="${base}beledci/">Bələdçilər</a>
-      <a href="${base}mexfilik-siyaseti/">Məxfilik siyasəti</a>
-      <a href="${base}istifade-sertleri/">İstifadə şərtləri</a>
-      <a href="${base}elaqe/">Əlaqə</a>
+    <nav class="site-foot__links" aria-label="${T.more}">
+      <a href="${base}${T.guidesPath}">${T.guides}</a>
+      <a href="${base}mexfilik-siyaseti/">${T.privacy}</a>
+      <a href="${base}istifade-sertleri/">${T.terms}</a>
+      <a href="${base}elaqe/">${T.contact}</a>
     </nav>
-    <p>ExamPrep Studio heç bir universitet test bazasını saxlamır. PDF faylın yalnız sənin cihazında oxunur. · v${VERSION}</p>
+    <p>${T.foot} · v${VERSION}</p>
   </div>
 </footer>
 

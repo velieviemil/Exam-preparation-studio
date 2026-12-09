@@ -712,6 +712,19 @@ body[data-view="doc"] .page { max-width: calc(var(--reading) + 2 * var(--s4)); p
 .doc-nav a:hover, .doc-nav a[aria-current="page"] { color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .doc-nav__tool { color: var(--accent-ink) !important; }
 body[data-view="doc"] .brand { margin-right: 0; }
+.doc-langs { display: flex; padding: 3px; gap: 2px; border: 1px solid var(--line); border-radius: var(--pill); background: var(--surface); }
+.doc-langs a {
+  display: grid; place-items: center; min-width: 36px; height: 32px; padding: 0 8px;
+  border-radius: var(--pill); font-size: .78rem; font-weight: 700; color: var(--muted); text-decoration: none;
+}
+.doc-langs a:hover { color: var(--ink); }
+.doc-langs a[aria-current="true"] { background: var(--accent-soft); color: var(--accent-ink); }
+/* Phones: breadcrumbs already link back, so the top links make room for language + theme */
+@media (max-width: 559px) {
+  .doc-nav { display: none; }
+  body[data-view="doc"] .brand { margin-right: auto; }
+  .doc-langs a { min-width: 32px; padding: 0 6px; }
+}
 .only-dark { display: none; }
 .dark .only-dark { display: block; }
 .dark .only-light { display: none; }
