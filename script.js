@@ -728,7 +728,7 @@ const GITHUB_URL = 'https://github.com/velieviemil/Exam-preparation-studio';
 // The very first report triggers a one-time "Activate" email to this address; click it once.
 // After activating, FormSubmit gives you a random alias: put it in place of the address in
 // REPORT_ENDPOINT so the address isn't visible in the page source.
-const REPORT_EMAIL = 'findwrappedtwin@gmail.com';
+const REPORT_EMAIL = 'veliyevv924@gmail.com';
 const REPORT_ENDPOINT = 'https://formsubmit.co/ajax/' + REPORT_EMAIL;
 let report = { email: '', msg: '', status: 'idle', error: '' };   // idle | sending | sent | failed
 
