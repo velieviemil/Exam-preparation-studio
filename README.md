@@ -1,7 +1,7 @@
 # ExamPrep Studio
 
 Turn a university test-bank PDF (• wrong option, √ correct option) into a practice exam, right in the browser.
-Live: https://exampreparationstudio.online/
+Live: https://exampreparationstudio.online/ (hosted on Cloudflare, domain at Hostinger)
 
 **Bring your own PDF.** The site never hosts test banks. A file you open is read inside your browser and never uploaded. Quizzes, drafts and history stay on your device (localStorage + IndexedDB).
 
@@ -30,27 +30,25 @@ icon/                   app icons
 og-image.png            share preview for Telegram / WhatsApp / Facebook
 manifest.webmanifest    "Add to home screen"
 robots.txt, sitemap.xml
-tools/site.mjs          bump version / change domain (also rebuilds pages)
+tools/site.mjs          bump the version (also rebuilds pages)
 tools/build-pages.mjs   builds _pages/ into folders + sitemap.xml
 ```
 
 No build step. Open `index.html` through any static server (e.g. `python3 -m http.server`).
 
+## Website address and hosting (plain version)
+
+- **Address:** https://exampreparationstudio.online. The domain is bought at **Hostinger**. Nothing to change here.
+- **Hosting:** the site is moving from GitHub Pages to **Cloudflare** (free). Cloudflare watches this repository: when something is merged into `main`, the live site updates by itself within a minute. Nobody needs to upload anything by hand.
+- **Cloudflare files in this repo:** `wrangler.jsonc` (says "serve this folder as a website"), `.assetsignore` (files that are *not* published, like this README), `_headers` (caching rules that make repeat visits faster). You normally never touch them.
+
 ## Releasing a new version
 
-```bash
-node tools/site.mjs version 1.2     # updates APP_VERSION and every ?v= stamp in index.html
-```
-
-Users who have the site open will see an "update available" banner. The check reads `APP_VERSION` from a fresh copy of `index.html`, and the `?v=` stamps make the browser fetch the new CSS and JS.
-
-## Moving to your own domain
+When you change the site, run this once before merging. It raises the version number, so people who have the site open see an "update available" banner and get the new files:
 
 ```bash
-node tools/site.mjs domain https://your-domain.az/
+node tools/site.mjs version 1.3
 ```
-
-This rewrites the canonical, Open Graph, robots and sitemap URLs. Then add a `CNAME` file for GitHub Pages and register the site in Google Search Console.
 
 ## Content pages
 
