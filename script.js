@@ -762,13 +762,17 @@ function render() {
           ${items.map(it => tabLink(it, 'tab')).join('')}
         </nav>
         <div class="tools">
-          <label class="lang">
-            <span class="sr-only">${escapeHtml(t('ui.language'))}</span>
-            ${icon('globe')}
-            <select onchange="changeLang(this.value)">
-              ${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${k === LANG ? 'selected' : ''} lang="${k}">${v.short}</option>`).join('')}
-            </select>
-          </label>
+          <div class="lang" id="lang">
+            <button type="button" class="lang__btn" id="lang-btn" onclick="toggleLangMenu()" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" aria-label="${escapeHtml(t('ui.language'))}: ${escapeHtml(LANGS[LANG].label)}">
+              ${icon('globe')}<span class="lang__current">${LANGS[LANG].short}</span>${icon('chevron', 'lang__chev')}
+            </button>
+            <div class="lang__menu" id="lang-menu" role="menu" hidden>
+              ${Object.entries(LANGS).map(([k, v]) => `
+                <button type="button" role="menuitemradio" aria-checked="${k === LANG}" class="lang__item" lang="${k}" onclick="pickLang('${k}')">
+                  <span class="lang__code">${v.short}</span><span class="lang__name">${escapeHtml(v.label)}</span>${k === LANG ? icon('check', 'lang__tick') : ''}
+                </button>`).join('')}
+            </div>
+          </div>
           <button type="button" class="icon-btn" onclick="toggleTheme()" aria-label="${escapeHtml(state.theme === 'dark' ? t('ui.toLight') : t('ui.toDark'))}">
             ${icon(state.theme === 'dark' ? 'sun' : 'moon')}
           </button>
@@ -1294,6 +1298,34 @@ function changeLang(l) {
   render();
 }
 
+/* Language menu: the whole pill opens it; arrows move, Esc / outside tap closes. */
+function langMenuOpen() { const m = document.getElementById('lang-menu'); return !!(m && !m.hidden); }
+function toggleLangMenu(force) {
+  const m = document.getElementById('lang-menu'), b = document.getElementById('lang-btn');
+  if (!m || !b) return;
+  const open = force !== undefined ? force : m.hidden;
+  m.hidden = !open;
+  b.setAttribute('aria-expanded', String(open));
+  if (open) (m.querySelector('[aria-checked="true"]') || m.querySelector('button')).focus();
+}
+function pickLang(l) {
+  toggleLangMenu(false);
+  if (l !== LANG) changeLang(l);
+  const b = document.getElementById('lang-btn'); if (b) b.focus();
+}
+document.addEventListener('click', e => {
+  if (langMenuOpen() && !e.target.closest('#lang')) toggleLangMenu(false);
+});
+document.addEventListener('keydown', e => {
+  if (!langMenuOpen()) return;
+  const items = [...document.querySelectorAll('#lang-menu .lang__item')];
+  const i = items.indexOf(document.activeElement);
+  if (e.key === 'Escape') { e.preventDefault(); toggleLangMenu(false); document.getElementById('lang-btn').focus(); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+  else if (e.key === 'ArrowUp')   { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  else if (e.key === 'Tab') toggleLangMenu(false);
+}, true);
+
 function toggleTheme() {
   state.theme = state.theme === 'dark' ? 'light' : 'dark';
   prefSet('examprep_theme', state.theme);
@@ -1331,7 +1363,7 @@ document.addEventListener('keydown', e => {
   if (state.view !== 'quiz' || state.loading) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const tag = (e.target && e.target.tagName) || '';
-  if (/INPUT|TEXTAREA|SELECT/.test(tag) || document.querySelector('.zoom, .dialog')) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(tag) || document.querySelector('.zoom, .dialog') || langMenuOpen()) return;
   const q = state.quizQuestions[state.currentIdx];
   if (!q) return;
   if (e.key === 'ArrowRight') { e.preventDefault(); navigate(1); return; }
