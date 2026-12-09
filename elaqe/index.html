@@ -12,7 +12,10 @@ try { var th = localStorage.getItem('examprep_theme');
 <title>Əlaqə | ExamPrep Studio</title>
 <meta name="description" content="ExamPrep Studio ilə əlaqə: problem bildir, təklif göndər və ya sual ver. E-poçt: findwrappedtwin@gmail.com.">
 <link rel="canonical" href="https://exampreparationstudio.online/elaqe/">
-
+<link rel="alternate" hreflang="az" href="https://exampreparationstudio.online/elaqe/">
+<link rel="alternate" hreflang="en" href="https://exampreparationstudio.online/en/contact/">
+<link rel="alternate" hreflang="ru" href="https://exampreparationstudio.online/ru/kontakty/">
+<link rel="alternate" hreflang="x-default" href="https://exampreparationstudio.online/elaqe/">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#f6f0eb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)">
@@ -80,13 +83,14 @@ try { var th = localStorage.getItem('examprep_theme');
       <a href="../" class="doc-nav__tool">Alət</a>
     </nav>
     <div class="tools">
-      
+      <nav class="doc-langs" aria-label="Dil"><a href="../elaqe/" lang="az" hreflang="az" aria-current="true">AZ</a><a href="../ru/kontakty/" lang="ru" hreflang="ru">RU</a><a href="../en/contact/" lang="en" hreflang="en">EN</a></nav>
       <button type="button" class="icon-btn" id="theme-btn" aria-label="Temanı dəyiş"><svg class="icon only-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="icon only-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
     </div>
   </div>
 </header>
 
 <main class="page page--doc">
+  <a class="back-link" id="back-link" href="../"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"/></svg>ExamPrep-ə qayıt</a>
   <nav class="crumbs" aria-label="Səhifə yolu">
     <ol><li><a href="../">Ana səhifə</a></li><li aria-current="page">Əlaqə</li></ol>
   </nav>
@@ -143,6 +147,14 @@ try { var th = localStorage.getItem('examprep_theme');
 </footer>
 
 <script>
+// "Back" returns to the exact previous page of this site (keeps the app as it was);
+// opened directly from Google or a link, it goes to the tool instead.
+document.getElementById('back-link').addEventListener('click', function (e) {
+  try {
+    var ref = document.referrer && new URL(document.referrer);
+    if (ref && ref.origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); }
+  } catch (err) {}
+});
 document.getElementById('theme-btn').addEventListener('click', function () {
   var dark = document.documentElement.classList.toggle('dark');
   try { localStorage.setItem('examprep_theme', dark ? 'dark' : 'light'); } catch (e) {}

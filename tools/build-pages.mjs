@@ -27,19 +27,22 @@ const L = {
   az: { locale: 'az_AZ', home: 'Ana səhifə', guides: 'Bələdçilər', guidesPath: 'beledci/', tool: 'Alət', read: 'Oxu', other: 'Digər bələdçilər',
         updated: 'Yenilənib', readTime: n => `oxuma vaxtı ${n} dəq`, theme: 'Temanı dəyiş', crumbsLabel: 'Səhifə yolu', siteNav: 'Sayt',
         ctaTitle: 'Test PDF-ini indi sınağa çevir', ctaText: 'Pulsuzdur, qeydiyyat tələb etmir və PDF cihazından çıxmır.', ctaBtn: 'PDF seç',
-        privacy: 'Məxfilik siyasəti', terms: 'İstifadə şərtləri', contact: 'Əlaqə', more: 'Əlavə səhifələr',
+        privacy: 'Məxfilik siyasəti', terms: 'İstifadə şərtləri', contact: 'Əlaqə', more: 'Əlavə səhifələr', back: 'ExamPrep-ə qayıt',
+        privacyPath: 'mexfilik-siyaseti/', termsPath: 'istifade-sertleri/', contactPath: 'elaqe/',
         foot: 'ExamPrep Studio heç bir universitet test bazasını saxlamır. PDF faylın yalnız sənin cihazında oxunur.',
         months: ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'], langs: 'Dil' },
   ru: { locale: 'ru_RU', home: 'Главная', guides: 'Руководства', guidesPath: 'ru/rukovodstva/', tool: 'Инструмент', read: 'Читать', other: 'Другие руководства',
         updated: 'Обновлено', readTime: n => `чтение ${n} мин`, theme: 'Сменить тему', crumbsLabel: 'Навигация', siteNav: 'Сайт',
         ctaTitle: 'Превратите тестовый PDF в пробный экзамен', ctaText: 'Бесплатно, без регистрации, PDF не покидает устройство.', ctaBtn: 'Выбрать PDF',
-        privacy: 'Политика конфиденциальности (az)', terms: 'Условия использования (az)', contact: 'Контакты (az)', more: 'Другие страницы',
+        privacy: 'Политика конфиденциальности', terms: 'Условия использования', contact: 'Контакты', more: 'Другие страницы', back: 'Вернуться в ExamPrep',
+        privacyPath: 'ru/konfidencialnost/', termsPath: 'ru/usloviya/', contactPath: 'ru/kontakty/',
         foot: 'ExamPrep Studio не хранит тестовые базы университетов. Ваш PDF читается только на вашем устройстве.',
         months: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'], langs: 'Язык' },
   en: { locale: 'en_US', home: 'Home', guides: 'Guides', guidesPath: 'en/guides/', tool: 'Tool', read: 'Read', other: 'More guides',
         updated: 'Updated', readTime: n => `${n} min read`, theme: 'Change theme', crumbsLabel: 'Breadcrumb', siteNav: 'Site',
         ctaTitle: 'Turn your test PDF into a practice exam now', ctaText: 'Free, no sign-up, and your PDF never leaves your device.', ctaBtn: 'Choose PDF',
-        privacy: 'Privacy policy (az)', terms: 'Terms of use (az)', contact: 'Contact (az)', more: 'More pages',
+        privacy: 'Privacy policy', terms: 'Terms of use', contact: 'Contact', more: 'More pages', back: 'Back to ExamPrep',
+        privacyPath: 'en/privacy/', termsPath: 'en/terms/', contactPath: 'en/contact/',
         foot: 'ExamPrep Studio does not host any university test banks. Your PDF is read only on your device.',
         months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], langs: 'Language' },
 };
@@ -203,6 +206,7 @@ ${JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }, null, 2)}
 </header>
 
 <main class="page page--doc">
+  <a class="back-link" id="back-link" href="${base}${toolPath}"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"/></svg>${T.back}</a>
   <nav class="crumbs" aria-label="${T.crumbsLabel}">
     <ol>${crumbs.map((c, i) => i === crumbs.length - 1
       ? `<li aria-current="page">${esc(c.name)}</li>`
@@ -227,15 +231,23 @@ ${body.trim()}
   <div class="site-foot__inner">
     <nav class="site-foot__links" aria-label="${T.more}">
       <a href="${base}${T.guidesPath}">${T.guides}</a>
-      <a href="${base}mexfilik-siyaseti/">${T.privacy}</a>
-      <a href="${base}istifade-sertleri/">${T.terms}</a>
-      <a href="${base}elaqe/">${T.contact}</a>
+      <a href="${base}${T.privacyPath}">${T.privacy}</a>
+      <a href="${base}${T.termsPath}">${T.terms}</a>
+      <a href="${base}${T.contactPath}">${T.contact}</a>
     </nav>
     <p>${T.foot} · v${VERSION}</p>
   </div>
 </footer>
 
 <script>
+// "Back" returns to the exact previous page of this site (keeps the app as it was);
+// opened directly from Google or a link, it goes to the tool instead.
+document.getElementById('back-link').addEventListener('click', function (e) {
+  try {
+    var ref = document.referrer && new URL(document.referrer);
+    if (ref && ref.origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); }
+  } catch (err) {}
+});
 document.getElementById('theme-btn').addEventListener('click', function () {
   var dark = document.documentElement.classList.toggle('dark');
   try { localStorage.setItem('examprep_theme', dark ? 'dark' : 'light'); } catch (e) {}

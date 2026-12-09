@@ -112,6 +112,7 @@ try { var th = localStorage.getItem('examprep_theme');
 </header>
 
 <main class="page page--doc">
+  <a class="back-link" id="back-link" href="../../../?lang=ru"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"/></svg>Вернуться в ExamPrep</a>
   <nav class="crumbs" aria-label="Навигация">
     <ol><li><a href="../../../?lang=ru">Главная</a></li><li><a href="../../../ru/rukovodstva/">Руководства</a></li><li aria-current="page">Подготовка к экзамену</li></ol>
   </nav>
@@ -202,15 +203,23 @@ try { var th = localStorage.getItem('examprep_theme');
   <div class="site-foot__inner">
     <nav class="site-foot__links" aria-label="Другие страницы">
       <a href="../../../ru/rukovodstva/">Руководства</a>
-      <a href="../../../mexfilik-siyaseti/">Политика конфиденциальности (az)</a>
-      <a href="../../../istifade-sertleri/">Условия использования (az)</a>
-      <a href="../../../elaqe/">Контакты (az)</a>
+      <a href="../../../ru/konfidencialnost/">Политика конфиденциальности</a>
+      <a href="../../../ru/usloviya/">Условия использования</a>
+      <a href="../../../ru/kontakty/">Контакты</a>
     </nav>
     <p>ExamPrep Studio не хранит тестовые базы университетов. Ваш PDF читается только на вашем устройстве. · v1.1</p>
   </div>
 </footer>
 
 <script>
+// "Back" returns to the exact previous page of this site (keeps the app as it was);
+// opened directly from Google or a link, it goes to the tool instead.
+document.getElementById('back-link').addEventListener('click', function (e) {
+  try {
+    var ref = document.referrer && new URL(document.referrer);
+    if (ref && ref.origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); }
+  } catch (err) {}
+});
 document.getElementById('theme-btn').addEventListener('click', function () {
   var dark = document.documentElement.classList.toggle('dark');
   try { localStorage.setItem('examprep_theme', dark ? 'dark' : 'light'); } catch (e) {}

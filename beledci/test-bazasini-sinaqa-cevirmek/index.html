@@ -112,6 +112,7 @@ try { var th = localStorage.getItem('examprep_theme');
 </header>
 
 <main class="page page--doc">
+  <a class="back-link" id="back-link" href="../../"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"/></svg>ExamPrep-ə qayıt</a>
   <nav class="crumbs" aria-label="Səhifə yolu">
     <ol><li><a href="../../">Ana səhifə</a></li><li><a href="../../beledci/">Bələdçilər</a></li><li aria-current="page">PDF-i sınağa çevirmək</li></ol>
   </nav>
@@ -208,6 +209,14 @@ try { var th = localStorage.getItem('examprep_theme');
 </footer>
 
 <script>
+// "Back" returns to the exact previous page of this site (keeps the app as it was);
+// opened directly from Google or a link, it goes to the tool instead.
+document.getElementById('back-link').addEventListener('click', function (e) {
+  try {
+    var ref = document.referrer && new URL(document.referrer);
+    if (ref && ref.origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); }
+  } catch (err) {}
+});
 document.getElementById('theme-btn').addEventListener('click', function () {
   var dark = document.documentElement.classList.toggle('dark');
   try { localStorage.setItem('examprep_theme', dark ? 'dark' : 'light'); } catch (e) {}

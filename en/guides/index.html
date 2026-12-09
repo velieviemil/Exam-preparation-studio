@@ -90,6 +90,7 @@ try { var th = localStorage.getItem('examprep_theme');
 </header>
 
 <main class="page page--doc">
+  <a class="back-link" id="back-link" href="../../?lang=en"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"/></svg>Back to ExamPrep</a>
   <nav class="crumbs" aria-label="Breadcrumb">
     <ol><li><a href="../../?lang=en">Home</a></li><li aria-current="page">Guides</li></ol>
   </nav>
@@ -127,15 +128,23 @@ try { var th = localStorage.getItem('examprep_theme');
   <div class="site-foot__inner">
     <nav class="site-foot__links" aria-label="More pages">
       <a href="../../en/guides/">Guides</a>
-      <a href="../../mexfilik-siyaseti/">Privacy policy (az)</a>
-      <a href="../../istifade-sertleri/">Terms of use (az)</a>
-      <a href="../../elaqe/">Contact (az)</a>
+      <a href="../../en/privacy/">Privacy policy</a>
+      <a href="../../en/terms/">Terms of use</a>
+      <a href="../../en/contact/">Contact</a>
     </nav>
     <p>ExamPrep Studio does not host any university test banks. Your PDF is read only on your device. · v1.1</p>
   </div>
 </footer>
 
 <script>
+// "Back" returns to the exact previous page of this site (keeps the app as it was);
+// opened directly from Google or a link, it goes to the tool instead.
+document.getElementById('back-link').addEventListener('click', function (e) {
+  try {
+    var ref = document.referrer && new URL(document.referrer);
+    if (ref && ref.origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); }
+  } catch (err) {}
+});
 document.getElementById('theme-btn').addEventListener('click', function () {
   var dark = document.documentElement.classList.toggle('dark');
   try { localStorage.setItem('examprep_theme', dark ? 'dark' : 'light'); } catch (e) {}

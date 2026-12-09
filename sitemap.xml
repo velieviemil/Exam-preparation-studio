@@ -31,6 +31,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://exampreparationstudio.online/en/contact/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://exampreparationstudio.online/en/guides/how-to-prepare-for-a-test-exam/</loc>
     <lastmod>2026-12-09</lastmod>
     <priority>0.8</priority>
@@ -51,6 +56,16 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://exampreparationstudio.online/en/privacy/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://exampreparationstudio.online/en/terms/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
     <loc>https://exampreparationstudio.online/istifade-sertleri/</loc>
     <lastmod>2026-12-09</lastmod>
     <priority>0.3</priority>
@@ -59,6 +74,16 @@
     <loc>https://exampreparationstudio.online/mexfilik-siyaseti/</loc>
     <lastmod>2026-12-09</lastmod>
     <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://exampreparationstudio.online/ru/konfidencialnost/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://exampreparationstudio.online/ru/kontakty/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://exampreparationstudio.online/ru/rukovodstva/format-pdf-i-problemy/</loc>
@@ -79,5 +104,10 @@
     <loc>https://exampreparationstudio.online/ru/rukovodstva/podgotovka-k-testovomu-ekzamenu/</loc>
     <lastmod>2026-12-09</lastmod>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://exampreparationstudio.online/ru/usloviya/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.3</priority>
   </url>
 </urlset>

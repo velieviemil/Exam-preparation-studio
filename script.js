@@ -751,6 +751,13 @@ const GUIDES = {
   ] },
 };
 const guidesFor = () => GUIDES[LANG] || GUIDES.az;
+const INFO_PAGES = {
+  az: { privacy: 'mexfilik-siyaseti/', terms: 'istifade-sertleri/', contact: 'elaqe/' },
+  ru: { privacy: 'ru/konfidencialnost/', terms: 'ru/usloviya/', contact: 'ru/kontakty/' },
+  en: { privacy: 'en/privacy/', terms: 'en/terms/', contact: 'en/contact/' },
+};
+// While a PDF is loaded, content pages open in a new tab so the loaded test isn't lost.
+const keepOpen = () => state.questions.length > 0 ? ' target="_blank" rel="noopener"' : '';
 
 function adSlot(name) {
   return typeof adSlotHtml === 'function' ? adSlotHtml(name, escapeHtml(t('ad.label'))) : '';
@@ -924,10 +931,10 @@ function renderInfoPanel() {
       <section class="section" aria-labelledby="guides-title">
         <div class="row-between section__headrow">
           <h2 class="section__title" id="guides-title">${escapeHtml(t('guides.title'))}</h2>
-          <a class="link-more" href="./${guidesFor().index}">${escapeHtml(t('guides.all'))}${icon('right')}</a>
+          <a class="link-more" href="./${guidesFor().index}"${keepOpen()}>${escapeHtml(t('guides.all'))}${icon('right')}</a>
         </div>
         <ul class="guide-list">
-          ${guidesFor().items.map(g => `<li><a class="guide-card" href="./${g.path}">
+          ${guidesFor().items.map(g => `<li><a class="guide-card" href="./${g.path}"${keepOpen()}>
             <span class="guide-card__title">${escapeHtml(g.title)}</span>
             <span class="guide-card__text">${escapeHtml(g.text)}</span>
             <span class="guide-card__more">${escapeHtml(t('guides.read'))}${icon('right')}</span>
@@ -939,10 +946,10 @@ function renderInfoPanel() {
 
       <footer class="site-footer">
         <nav class="site-footer__links" aria-label="${escapeHtml(t('footer.guides'))}">
-          <a href="./${guidesFor().index}">${escapeHtml(t('footer.guides'))}</a>
-          <a href="./mexfilik-siyaseti/">${escapeHtml(t('footer.privacy'))}</a>
-          <a href="./istifade-sertleri/">${escapeHtml(t('footer.terms'))}</a>
-          <a href="./elaqe/">${escapeHtml(t('footer.contact'))}</a>
+          <a href="./${guidesFor().index}"${keepOpen()}>${escapeHtml(t('footer.guides'))}</a>
+          <a href="./${(INFO_PAGES[LANG] || INFO_PAGES.az).privacy}"${keepOpen()}>${escapeHtml(t('footer.privacy'))}</a>
+          <a href="./${(INFO_PAGES[LANG] || INFO_PAGES.az).terms}"${keepOpen()}>${escapeHtml(t('footer.terms'))}</a>
+          <a href="./${(INFO_PAGES[LANG] || INFO_PAGES.az).contact}"${keepOpen()}>${escapeHtml(t('footer.contact'))}</a>
         </nav>
         <span>${escapeHtml(t('footer.made'))}</span>
         <span><a href="#report">${escapeHtml(t('report.title'))}</a> · <a href="${GITHUB_URL}" rel="noopener" target="_blank">${escapeHtml(t('footer.source'))}</a> · v${APP_VERSION}</span>
