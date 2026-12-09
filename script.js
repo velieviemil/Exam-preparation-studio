@@ -724,6 +724,14 @@ if (draft && draft.quizQuestions && draft.quizQuestions.length > 0) {
    ════════════════════════════════════════════════════════════════════════ */
 const GITHUB_URL = 'https://github.com/velieviemil/Exam-preparation-studio';
 
+// Problem reports are forwarded to this inbox by FormSubmit (formsubmit.co, free, no account).
+// The very first report triggers a one-time "Activate" email to this address; click it once.
+// After activating, FormSubmit gives you a random alias: put it in place of the address in
+// REPORT_ENDPOINT so the address isn't visible in the page source.
+const REPORT_EMAIL = 'findwrappedtwin@gmail.com';
+const REPORT_ENDPOINT = 'https://formsubmit.co/ajax/' + REPORT_EMAIL;
+let report = { email: '', msg: '', status: 'idle', error: '' };   // idle | sending | sent | failed
+
 function activeTab() {
   return { upload: 'upload', setup: 'setup', history: 'history', review: 'history' }[state.view] || '';
 }
@@ -886,15 +894,115 @@ function renderInfoPanel() {
         </div>
       </section>
 
+      ${renderReport()}
+
       <footer class="site-footer">
         <span>${escapeHtml(t('footer.made'))}</span>
-        <span><a href="${GITHUB_URL}" rel="noopener" target="_blank">${escapeHtml(t('footer.source'))}</a> · v${APP_VERSION}</span>
+        <span><a href="#report">${escapeHtml(t('report.title'))}</a> · <a href="${GITHUB_URL}" rel="noopener" target="_blank">${escapeHtml(t('footer.source'))}</a> · v${APP_VERSION}</span>
       </footer>
     </div>`;
 }
 
 // Words like "PDF-ini" must not break at the hyphen in big headings.
 function keepHyphenated(html) { return html.replace(/(\S+-\S+)/g, '<span class="nowrap">$1</span>'); }
+
+function renderReport() {
+  if (report.status === 'sent') {
+    return `
+      <section class="section report" id="report" aria-labelledby="report-title">
+        <h2 class="section__title" id="report-title">${escapeHtml(t('report.title'))}</h2>
+        ${notice('info', escapeHtml(t('report.sent')))}
+        <button type="button" class="btn btn--secondary report__again" onclick="resetReport()">${escapeHtml(t('report.another'))}</button>
+      </section>`;
+  }
+  const sending = report.status === 'sending';
+  return `
+    <section class="section report" id="report" aria-labelledby="report-title">
+      <div class="report__intro">
+        <h2 class="section__title" id="report-title">${escapeHtml(t('report.title'))}</h2>
+        <p class="muted">${escapeHtml(t('report.lead'))}</p>
+      </div>
+      <form class="report__form" onsubmit="sendReport(event)" novalidate>
+        <div class="field field--tight">
+          <label class="field__label" for="report-email">${escapeHtml(t('report.email'))}</label>
+          <input class="input" type="email" id="report-email" name="email" autocomplete="email" inputmode="email" required maxlength="200"
+            value="${escapeHtml(report.email)}" oninput="reportInput('email', this.value)" aria-describedby="report-email-hint">
+          <span class="field__hint" id="report-email-hint">${escapeHtml(t('report.emailHint'))}</span>
+        </div>
+        <div class="field field--tight">
+          <label class="field__label" for="report-msg">${escapeHtml(t('report.msg'))}</label>
+          <textarea class="input textarea" id="report-msg" name="message" rows="5" required maxlength="4000"
+            placeholder="${escapeHtml(t('report.msgPh'))}" oninput="reportInput('msg', this.value)">${escapeHtml(report.msg)}</textarea>
+        </div>
+        <input type="text" name="_honey" id="report-honey" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div id="report-status" aria-live="polite">${report.error ? notice('error', escapeHtml(report.error)) : ''}</div>
+        <p class="muted small">${escapeHtml(t('report.privacy'))}</p>
+        <button type="submit" class="btn btn--primary report__send" ${sending ? 'disabled' : ''}>
+          ${sending ? `<span class="spinner spinner--sm" aria-hidden="true"></span>${escapeHtml(t('report.sending'))}` : escapeHtml(t('report.send'))}
+        </button>
+      </form>
+    </section>`;
+}
+
+function reportInput(field, value) {
+  report[field] = value;
+  if (report.error) { report.error = ''; const st = document.getElementById('report-status'); if (st) st.innerHTML = ''; }
+}
+
+function rerenderReport() {
+  const el = document.getElementById('report');
+  if (!el) return;
+  el.outerHTML = renderReport();
+}
+
+function resetReport() {
+  report = { email: report.email, msg: '', status: 'idle', error: '' };
+  rerenderReport();
+  const m = document.getElementById('report-msg'); if (m) m.focus();
+}
+
+async function sendReport(e) {
+  e.preventDefault();
+  if (report.status === 'sending') return;
+  const email = report.email.trim(), msg = report.msg.trim();
+  const showError = (text, focusId) => {
+    report.error = text; rerenderReport();
+    const f = document.getElementById(focusId); if (f) f.focus();
+  };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return showError(t('report.badEmail'), 'report-email');
+  if (msg.length < 10) return showError(t('report.short'), 'report-msg');
+
+  // Bots fill the hidden field; pretend it worked and send nothing.
+  if (document.getElementById('report-honey')?.value) { report = { ...report, msg: '', status: 'sent', error: '' }; rerenderReport(); return; }
+
+  report.status = 'sending'; report.error = ''; rerenderReport();
+  try {
+    const res = await fetch(REPORT_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        _subject: 'ExamPrep Studio: problem report',
+        _replyto: email,
+        _template: 'table',
+        email,
+        message: msg,
+        version: APP_VERSION,
+        language: LANG,
+        page: location.origin + location.pathname,
+        browser: navigator.userAgent,
+        screen: `${window.innerWidth}×${window.innerHeight}`,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || String(data.success) !== 'true') throw new Error(data.message || res.status);
+    report = { email, msg: '', status: 'sent', error: '' };
+  } catch (err) {
+    console.warn('Report failed', err);
+    report.status = 'failed';
+    report.error = t('report.failed', { email: REPORT_EMAIL });
+  }
+  rerenderReport();
+}
 
 function renderUpload() {
   const hasQ = state.questions.length > 0;
