@@ -169,7 +169,8 @@ body:not([data-view="upload"]) .page { max-width: calc(var(--reading) + 2 * var(
   display: inline-flex; align-items: center; gap: 10px;
   color: var(--ink); text-decoration: none; margin-right: auto;
 }
-.brand__mark { width: 32px; height: 32px; border-radius: 9px; display: block; }
+.brand__mark { width: 32px; height: 32px; border-radius: 8px; display: block; }
+.dark .brand__mark { box-shadow: 0 0 0 1px var(--line-strong); }
 .brand__name { font-family: var(--font-display); font-weight: 600; font-size: 1.02rem; letter-spacing: -.01em; }
 .brand__ver {
   font-size: .7rem; font-weight: 600; color: var(--muted);
