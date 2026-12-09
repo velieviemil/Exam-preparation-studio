@@ -179,7 +179,8 @@ ${alts.length > 1 ? alts.map(a => `<link rel="alternate" hreflang="${a.lang}" hr
 <meta name="twitter:title" content="${esc(p.title)}">
 <meta name="twitter:description" content="${esc(p.description)}">
 <meta name="twitter:image" content="${ogImage}">
-<link rel="icon" href="${base}icon/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="${base}favicon.ico" sizes="48x48">
+<link rel="icon" href="${base}icon/favicon-96.png" sizes="96x96" type="image/png">
 <link rel="apple-touch-icon" href="${base}icon/apple-touch-icon.png">
 <link rel="manifest" href="${base}manifest.webmanifest">
 <link rel="preload" href="${base}assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
