@@ -732,6 +732,17 @@ const REPORT_EMAIL = 'findwrappedtwin@gmail.com';
 const REPORT_ENDPOINT = 'https://formsubmit.co/ajax/' + REPORT_EMAIL;
 let report = { email: '', msg: '', status: 'idle', error: '' };   // idle | sending | sent | failed
 
+// Guide pages (static, Azerbaijani) built by tools/build-pages.mjs from _pages/beledci/.
+const GUIDES = [
+  { path: 'beledci/sinaq-imtahanina-hazirliq/', title: 'Test imtahanına necə hazırlaşmaq olar', text: 'Test bazasını hissələrə bölmək, hər gün 50 sualla məşq etmək və səhvləri düzgün təkrarlamaq üçün sadə plan.' },
+  { path: 'beledci/test-bazasini-sinaqa-cevirmek/', title: 'Test bazası PDF-ini sınağa necə çevirmək olar', text: 'PDF-i açmaqdan nəticələri yoxlamağa qədər addım-addım təlimat, telefonda və kompüterdə.' },
+  { path: 'beledci/pdf-formati-ve-problemler/', title: 'PDF formatı: tez-tez rast gəlinən problemlər', text: '√ işarəsi tapılmırsa, düsturlar boş görünürsə və ya sual buraxılıbsa nə etməli.' },
+];
+
+function adSlot(name) {
+  return typeof adSlotHtml === 'function' ? adSlotHtml(name, escapeHtml(t('ad.label'))) : '';
+}
+
 function activeTab() {
   return { upload: 'upload', setup: 'setup', history: 'history', review: 'history' }[state.view] || '';
 }
@@ -801,6 +812,7 @@ function render() {
     </nav>
   `;
   attachEventListeners();
+  if (typeof fillAdSlots === 'function') fillAdSlots();
 }
 
 function card(inner, extra = '') {
@@ -862,6 +874,8 @@ function renderInfoPanel() {
         </ol>
       </section>
 
+      ${adSlot('home')}
+
       <section class="section section--split" aria-labelledby="format-title">
         <div>
           <h2 class="section__title" id="format-title">${escapeHtml(t('format.title'))}</h2>
@@ -894,9 +908,30 @@ function renderInfoPanel() {
         </div>
       </section>
 
+      <section class="section" aria-labelledby="guides-title">
+        <div class="row-between section__headrow">
+          <h2 class="section__title" id="guides-title">${escapeHtml(t('guides.title'))}</h2>
+          <a class="link-more" href="./beledci/">${escapeHtml(t('guides.all'))}${icon('right')}</a>
+        </div>
+        ${t('guides.note') ? `<p class="muted small guides-note">${escapeHtml(t('guides.note'))}</p>` : ''}
+        <ul class="guide-list">
+          ${GUIDES.map(g => `<li><a class="guide-card" href="./${g.path}" lang="az">
+            <span class="guide-card__title">${escapeHtml(g.title)}</span>
+            <span class="guide-card__text">${escapeHtml(g.text)}</span>
+            <span class="guide-card__more">${escapeHtml(t('guides.read'))}${icon('right')}</span>
+          </a></li>`).join('')}
+        </ul>
+      </section>
+
       ${renderReport()}
 
       <footer class="site-footer">
+        <nav class="site-footer__links" aria-label="${escapeHtml(t('footer.guides'))}">
+          <a href="./beledci/">${escapeHtml(t('footer.guides'))}</a>
+          <a href="./mexfilik-siyaseti/">${escapeHtml(t('footer.privacy'))}</a>
+          <a href="./istifade-sertleri/">${escapeHtml(t('footer.terms'))}</a>
+          <a href="./elaqe/">${escapeHtml(t('footer.contact'))}</a>
+        </nav>
         <span>${escapeHtml(t('footer.made'))}</span>
         <span><a href="#report">${escapeHtml(t('report.title'))}</a> · <a href="${GITHUB_URL}" rel="noopener" target="_blank">${escapeHtml(t('footer.source'))}</a> · v${APP_VERSION}</span>
       </footer>
@@ -1290,7 +1325,7 @@ function renderResults() {
     </div>
   `);
 
-  return summaryCard + `<div class="results">${resultList(r.items)}</div>`;
+  return summaryCard + adSlot('results') + `<div class="results">${resultList(r.items)}</div>`;
 }
 
 function renderResultItem(item) {
@@ -1761,6 +1796,10 @@ async function discardDraft() {
    BOOT
    ════════════════════════════════════════════════════════════════════════ */
 render();
+// Links like /#report (from the contact page) arrive before the app has drawn the section.
+if (location.hash === '#report' && state.view === 'upload') {
+  requestAnimationFrame(() => { const r = document.getElementById('report'); if (r) r.scrollIntoView(); });
+}
 
 // ── Auto-update check ─────────────────────────────────────────────────────
 // Browsers and GitHub Pages keep serving an old cached copy of the site.

@@ -2,6 +2,42 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://exampreparationstudio.online/</loc>
-    <changefreq>monthly</changefreq>
+    <lastmod>2026-12-09</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://exampreparationstudio.online/beledci/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://exampreparationstudio.online/beledci/pdf-formati-ve-problemler/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://exampreparationstudio.online/beledci/sinaq-imtahanina-hazirliq/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://exampreparationstudio.online/beledci/test-bazasini-sinaqa-cevirmek/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://exampreparationstudio.online/elaqe/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://exampreparationstudio.online/istifade-sertleri/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://exampreparationstudio.online/mexfilik-siyaseti/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.3</priority>
   </url>
 </urlset>
