@@ -1,30 +1,75 @@
-# 🎓 ExamPrep Studio
-You can use the site via the web using this link: https://velieviemil.github.io/Exam-preparation-studio/
-**ExamPrep Studio** is a zero-backend, single-file web application designed to transform raw exam PDFs into an interactive, customizable quiz and revision platform. Built entirely with client-side technologies, it runs directly in the browser without requiring any server setup, database configuration, or internet connection after loading.
+# ExamPrep Studio
 
----
+Turn a university test-bank PDF (• wrong option, √ correct option) into a practice exam, right in the browser.
+Live: https://exampreparationstudio.online/
 
-## ✨ Key Features
+**Bring your own PDF.** The site never hosts test banks. A file you open is read inside your browser and never uploaded. Quizzes, drafts and history stay on your device (localStorage + IndexedDB).
 
-* **📄 Intelligent PDF Parsing Engine:** Automatically scans and extracts multiple-choice questions and answers from PDF documents using visual line grouping (Y-bucketing) and state-machine parsing.
-* **🔢 Smart Marker Detection:** Recognizes standard bullet points (`•`, `-`, `*`) for options and checkmarks (`√`, `✓`, `✔`, etc.) for correct answers, while ignoring stray formatting noise.
-* **🧮 Automatic Equation & Image Capture:** Detects math formulas, diagrams, or non-extractable text objects in questions and options, rendering those specific regions directly from the PDF page as clean, cropped images (while hiding the answer markers so they don't give away the solution).
-* **⚙️ Customizable Exam Setup:** Allows users to select specific question ranges (e.g., Q1–100) and automatically generates a randomized **50-question** mock exam using the Fisher-Yates shuffle algorithm.
-* **💾 Offline Persistence (LocalStorage & IndexedDB):** 
-  * Automatically saves in-progress quiz drafts so you can resume anytime.
-  * Stores extracted equation images locally in **IndexedDB** to bypass `localStorage` size limits.
-  * Keeps a complete history of past exam attempts, scores, and completion times.
-* **📊 Detailed Post-Exam Review:** Sorts results to prioritize **incorrect answers first**, displaying your selected answer alongside the correct solution (including cropped images for math questions).
-* **🌓 Dark & Light Mode:** Clean, responsive UI built with Tailwind CSS featuring a persistent theme toggle.
-<img width="795" height="377" alt="Screenshot 2026-11-14 161510" src="https://github.com/user-attachments/assets/3799985d-f0a9-4de5-95cb-6bb026a0280d" />
-<img width="2558" height="1095" alt="Screenshot 2026-11-14 161456" src="https://github.com/user-attachments/assets/4d53a5ad-1ff3-44d8-b8d4-9a400f91d05b" />
-<img width="2559" height="1347" alt="Screenshot 2026-11-14 161447" src="https://github.com/user-attachments/assets/c99b344c-6e6d-48d3-a284-02cf38b5e5ff" />
+## Features
 
----
+- **PDF parser** for the Azerbaijani test-bank format: groups text into lines, detects `•` / `√` (and similar) markers, keeps numbered lines inside the question, and skips and logs blocks with fewer than 2 options.
+- **Formulas as pictures**: equations that aren't real text (Word math objects) are cut out of the page as images, with the answer marks hidden.
+- **Random exams** from any question range (Fisher–Yates shuffle), with a "show answer" toggle.
+- **Review** with wrong answers first, plus a full history of attempts.
+- **Three languages**: Azərbaycanca (default), Русский, English. The choice is remembered, and `?lang=ru` works too.
+- **Mobile-first** layout with a bottom tab bar on phones, keyboard shortcuts on desktop (← →, A–E / 1–5), and light and dark themes.
 
-## 🛠️ Tech Stack
+## Project layout
 
-* **Core:** HTML5, Vanilla JavaScript (ES6+)
-* **Styling:** [Tailwind CSS](https://tailwindcss.com/) (via CDN)
-* **PDF Processing & Rendering:** [PDF.js](https://mozilla.github.io/pdf.js/) (`v3.11.174`)
-* **Client-Side Storage:** `localStorage` (Quiz state, settings, history) & `IndexedDB` (Cropped equation/question images)
+```
+index.html              page shell, SEO / share tags, APP_VERSION (single source)
+i18n.js                 all interface text (az / ru / en)
+script.js               parser (unchanged) + interface
+assets/css/styles.css   hand-written CSS, no framework
+assets/fonts/           Onest + Unbounded (self-hosted, OFL)
+ads.js                  AdSense slots (hidden until SHOW_AD_SLOTS = true)
+ads.txt                 AdSense publisher declaration
+_pages/                 source of the content pages (guides, privacy, terms, contact)
+beledci/, elaqe/, ...   generated pages: don't edit, run tools/build-pages.mjs
+icon/                   app icons
+og-image.png            share preview for Telegram / WhatsApp / Facebook
+manifest.webmanifest    "Add to home screen"
+robots.txt, sitemap.xml
+tools/site.mjs          bump version / change domain (also rebuilds pages)
+tools/build-pages.mjs   builds _pages/ into folders + sitemap.xml
+```
+
+No build step. Open `index.html` through any static server (e.g. `python3 -m http.server`).
+
+## Releasing a new version
+
+```bash
+node tools/site.mjs version 1.2     # updates APP_VERSION and every ?v= stamp in index.html
+```
+
+Users who have the site open will see an "update available" banner. The check reads `APP_VERSION` from a fresh copy of `index.html`, and the `?v=` stamps make the browser fetch the new CSS and JS.
+
+## Moving to your own domain
+
+```bash
+node tools/site.mjs domain https://your-domain.az/
+```
+
+This rewrites the canonical, Open Graph, robots and sitemap URLs. Then add a `CNAME` file for GitHub Pages and register the site in Google Search Console.
+
+## Content pages
+
+Guides, privacy policy, terms and contact live in `_pages/` as HTML fragments with a JSON header (title, description, kind). After editing, run:
+
+```bash
+node tools/build-pages.mjs
+```
+
+This writes each page into its own folder (e.g. `beledci/pdf-formati-ve-problemler/index.html`) with its own title, description, canonical URL, share tags and structured data, and rebuilds `sitemap.xml`.
+
+## Ads
+
+AdSense code is in every page's `<head>` and `ads.txt` is at the root. Ad slots stay hidden until approval. After approval, create display units and put their IDs in `ads.js`, then set `SHOW_AD_SLOTS = true`. Slots exist only on the home page, guide pages and the results screen. Keep **Auto ads off** for this site so no ad lands inside a quiz.
+
+## Adding or changing text
+
+Every string is in `i18n.js`. Add the same key to `az`, `ru` and `en`. A value can be a function for numbers and plurals (Russian uses `ruP()`).
+
+## Tech
+
+HTML, vanilla JavaScript, hand-written CSS, [PDF.js](https://mozilla.github.io/pdf.js/) 3.11.174 (cdnjs). Fonts: [Onest](https://github.com/simpals/onest) and [Unbounded](https://github.com/googlefonts/unbounded), both under the SIL Open Font License. Icons are inline SVG in the Lucide style.

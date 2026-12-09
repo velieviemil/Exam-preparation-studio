@@ -1,46 +1,109 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="az">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<title>ExamPrep Studio</title>
-<link rel="icon" href="./icon/icon.png">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = {
-    darkMode: 'class',
-    theme: {
-      extend: {
-        colors: {
-          accent: { DEFAULT: '#6c8ef5', dark: '#4f6ee8' },
-        },
-      },
-    },
-  };
-</script>
-<style>
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{font-family:-apple-system,BlinkMacSystemFont,'Inter',sans-serif}
-  ::-webkit-scrollbar{width:8px;height:8px}
-  ::-webkit-scrollbar-track{background:transparent}
-  ::-webkit-scrollbar-thumb{background:#9aa3c0;border-radius:99px}
-  .dark ::-webkit-scrollbar-thumb{background:#4a5068}
-  @keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .spinner{border:3px solid rgba(108,142,245,0.2);border-top-color:#6c8ef5;border-radius:50%;animation:spin .8s linear infinite}
-  .toast-anim{animation:slideIn .3s ease}
-  textarea{resize:vertical}
-  .preview-box{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.7}
-</style>
-</head>
-<body class="bg-slate-50 dark:bg-[#0f1117] text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
-<div id="app" class="min-h-screen flex flex-col"></div>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
-<script src="./script.js"></script>
+<!-- ── Version: the ONLY place to change it (tools/site.mjs updates the ?v= stamps too) ── -->
+<script>
+const APP_VERSION = '1.1';
+// Set theme + language before first paint (no flash).
+(function () {
+  try {
+    var th = localStorage.getItem('examprep_theme');
+    if (th !== 'dark' && th !== 'light') th = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    if (th === 'dark') document.documentElement.classList.add('dark');
+    var l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('examprep_lang');
+    if (l === 'az' || l === 'ru' || l === 'en') document.documentElement.lang = l;
+  } catch (e) {}
+})();
+</script>
+
+<title>ExamPrep Studio — test PDF-ini sınaq imtahanına çevir</title>
+<meta name="claude:search" content="A study tool that turns a university test-bank PDF in the bullet and check-mark format into a randomized practice exam. Students upload their own PDF, pick a question range, answer multiple-choice questions and review wrong answers first. Calm blush-cream and periwinkle interface in Azerbaijani, Russian and English, similar to a flashcard or mock-exam app.">
+<meta name="description" content="Universitet test bazanı (• / √ formatında PDF) yüklə və təsadüfi 50 sualla sınaq imtahanı ver. Pulsuz, qeydiyyatsız, telefonda işləyir. PDF cihazından çıxmır.">
+<link rel="canonical" href="https://exampreparationstudio.online/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#f6f0eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+
+<!-- Share previews (Telegram, WhatsApp, Facebook, X) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ExamPrep Studio">
+<meta property="og:title" content="ExamPrep Studio — test PDF-ini sınaq imtahanına çevir">
+<meta property="og:description" content="Test bazanı yüklə, seçdiyin aralıqdan təsadüfi suallarla məşq et və səhvlərini əvvəlcə gör. Pulsuz və qeydiyyatsız.">
+<meta property="og:url" content="https://exampreparationstudio.online/">
+<meta property="og:image" content="https://exampreparationstudio.online/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ExamPrep Studio: test PDF-ini sınaq imtahanına çevir">
+<meta property="og:locale" content="az_AZ">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ExamPrep Studio — test PDF-ini sınaq imtahanına çevir">
+<meta name="twitter:description" content="Test bazanı yüklə, təsadüfi suallarla məşq et və səhvlərini əvvəlcə gör.">
+<meta name="twitter:image" content="https://exampreparationstudio.online/og-image.png">
+
+<!-- Icons + install -->
+<link rel="icon" href="./icon/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="./icon/apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+
+<!-- Fonts and styles (self-hosted, no CDN) -->
+<link rel="preload" href="./assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./assets/css/styles.css?v=1.1">
+
+<!-- Google AdSense (needed for site verification; ad slots stay hidden until approval, see ads.js) -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8544355391343388" crossorigin="anonymous"></script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "ExamPrep Studio",
+      "url": "https://exampreparationstudio.online/",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any",
+      "inLanguage": ["az", "ru", "en"],
+      "description": "Universitet test bazasını (• / √ formatında PDF) sınaq imtahanına çevirən pulsuz brauzer alətidir. PDF cihazdan çıxmır.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "AZN" }
+    },
+    {
+      "@type": "FAQPage",
+      "inLanguage": "az",
+      "mainEntity": [
+        { "@type": "Question", "name": "Pulsuzdur?", "acceptedAnswer": { "@type": "Answer", "text": "Bəli. Hər şey hesab açmadan brauzerində işləyir." } },
+        { "@type": "Question", "name": "Telefonda işləyir?", "acceptedAnswer": { "@type": "Answer", "text": "Bəli. Saytı aç, PDF-i fayllarından seç və məşq et. Səhifəni bağlasan da irəliləyişin yadda qalır." } },
+        { "@type": "Question", "name": "Test bazasını haradan tapım?", "acceptedAnswer": { "@type": "Answer", "text": "Universitetindən, müəllimindən və ya qrupundan. ExamPrep yalnız özün açdığın faylları oxuyur." } },
+        { "@type": "Question", "name": "Niyə bəzi suallar şəkil kimi görünür?", "acceptedAnswer": { "@type": "Answer", "text": "Word-un düstur redaktoru ilə yazılmış düsturlar PDF-də əsl mətn deyil, ona görə ExamPrep səhifənin həmin hissəsini şəkil kimi kəsir. Cavab işarələri gizlədilir." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div id="app">
+  <!-- Shown until the app starts (and to crawlers that don't run JavaScript) -->
+  <main class="page">
+    <section class="hero">
+      <div class="hero__text">
+        <h1 class="hero__title">Test <span class="nowrap">PDF-ini</span> sınaq imtahanına çevir</h1>
+        <p class="hero__lead">• / √ formatında olan test bazanı yüklə. ExamPrep seçdiyin aralıqdan təsadüfi suallar götürür, cavablarını yoxlayır və əvvəlcə səhvlərini göstərir.</p>
+        <noscript><p class="hero__lead"><strong>Saytın işləməsi üçün brauzerdə JavaScript-i aç.</strong></p></noscript>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+<script src="./ads.js?v=1.1" defer></script>
+<script src="./i18n.js?v=1.1" defer></script>
+<script src="./script.js?v=1.1" defer></script>
 </body>
 </html>

@@ -31,26 +31,29 @@ function escapeHtml(s) {
     .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+
 function formatDuration(s) {
   const m = Math.floor(s / 60), sec = s % 60;
-  return m > 0 ? `${m}m ${sec}s` : `${sec}s`;
+  return m > 0 ? t('dur.ms', { m, s: sec }) : t('dur.s', { s: sec });
 }
 
-function toast(msg, type = 'info', dur = 3000) {
-  const colors = {
-    success: 'bg-emerald-500 text-white',
-    error:   'bg-red-500 text-white',
-    info:    'bg-accent text-white',
-  };
+function toast(msg, type = 'info', dur = 3200) {
+  let wrap = document.getElementById('toasts');
+  if (!wrap) {
+    wrap = document.createElement('div');
+    wrap.id = 'toasts';
+    wrap.className = 'toasts';
+    wrap.setAttribute('role', 'status');
+    wrap.setAttribute('aria-live', 'polite');
+    document.body.appendChild(wrap);
+  }
   const el = document.createElement('div');
-  el.className = `toast-anim fixed bottom-6 right-6 px-5 py-3 rounded-xl font-medium text-sm shadow-lg z-[1000] ${colors[type]||colors.info}`;
+  el.className = `toast toast--${type}`;
   el.textContent = msg;
-  document.body.appendChild(el);
+  wrap.appendChild(el);
   setTimeout(() => {
-    el.style.transition = 'all .3s ease';
-    el.style.transform = 'translateX(120%)';
-    el.style.opacity = '0';
-    setTimeout(() => el.remove(), 300);
+    el.classList.add('is-leaving');
+    setTimeout(() => el.remove(), 250);
   }, dur);
 }
 
@@ -60,7 +63,7 @@ function toast(msg, type = 'info', dur = 3000) {
    Every line also carries its position on the page (needed later to crop
    equations that are NOT real text, e.g. Word math objects).
    ════════════════════════════════════════════════════════════════════════ */
-const APP_VERSION = '1.0';
+// APP_VERSION is defined once, in index.html (see the inline <script> there).
 const RX_MARKER_CHARS  = '\\u2022\\u00b7\\u25cf\\u25e6\\u2023\\u2043\\u2219\\u204c\\u204d\\u25cb\\u25aa\\u25a0\\u25a1\\u2610\\ue000-\\uf8ff\\-\\*';
 const RX_CORRECT_CHARS = '\\u221a\\u2713\\u2714\\u2705\\u2611\\u23b7\\uf0fc\\uf0fe\\uf0d6';
 const RX_CORRECT = new RegExp('^[' + RX_CORRECT_CHARS + ']');
@@ -625,34 +628,74 @@ function getQImgs(item) {
 }
 function imgTag(im, zoom) {
   if (!im) return '';
-  return `<img src="${im.u}" alt="" draggable="false" ${zoom ? 'onclick="zoomImg(this)" title="Tap to enlarge"' : ''} class="bg-white rounded-lg p-1.5 max-w-full ${zoom ? 'cursor-zoom-in' : ''}" style="width:${Math.round(im.w * 1.35)}px;height:auto">`;
+  return `<img src="${im.u}" alt="" draggable="false" ${zoom ? `onclick="zoomImg(this)" title="${escapeHtml(t('img.enlarge'))}"` : ''} class="q-img${zoom ? ' q-img--zoom' : ''}" style="width:${Math.round(im.w * 1.35)}px">`;
 }
 // Tap the question picture to view it larger (handy on phones). Tap again to close.
 function zoomImg(el) {
   const o = document.createElement('div');
-  o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:12px;cursor:zoom-out';
+  o.className = 'zoom';
   const i = document.createElement('img');
   i.src = el.src;
-  i.style.cssText = 'max-width:96vw;max-height:92vh;height:auto;background:#fff;border-radius:12px;padding:10px';
+  i.alt = '';
   i.onload = () => { i.style.width = Math.min(window.innerWidth * 0.94, i.naturalWidth * 1.6) + 'px'; };
   o.appendChild(i);
-  o.onclick = () => o.remove();
-  document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { o.remove(); document.removeEventListener('keydown', esc); } });
+  const close = () => { o.remove(); document.removeEventListener('keydown', esc); };
+  function esc(e) { if (e.key === 'Escape') close(); }
+  o.onclick = close;
+  document.addEventListener('keydown', esc);
   document.body.appendChild(o);
 }
 function stemHtml(q) { return q.stemImg ? imgTag(q.stemImg, true) : escapeHtml(q.question); }
 function optHtml(o) {
   if (o.img) return imgTag(o.img);
-  return o.text ? escapeHtml(o.text) : '<span class="text-slate-400">(option image unavailable)</span>';
+  return o.text ? escapeHtml(o.text) : `<span class="muted">${escapeHtml(t('opt.imgMissing'))}</span>`;
 }
 
+/* ════════════════════════════════════════════════════════════════════════
+   ICONS  (inline SVG, Lucide-style outlines, ISC licence)
+   ════════════════════════════════════════════════════════════════════════ */
+const ICONS = {
+  file:    '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8M8 17h5"/>',
+  sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/>',
+  history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  sun:     '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  moon:    '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  upload:  '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+  lock:    '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  check:   '<path d="M20 6 9 17l-5-5"/>',
+  x:       '<path d="M18 6 6 18M6 6l12 12"/>',
+  alert:   '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
+  left:    '<path d="m12 19-7-7 7-7M19 12H5"/>',
+  right:   '<path d="M5 12h14M12 5l7 7-7 7"/>',
+  chevron: '<path d="m6 9 6 6 6-6"/>',
+  globe:   '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  eye:     '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff:  '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61M2 2l20 20"/>',
+  flag:    '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/>',
+  image:   '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
+  inbox:   '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  trash:   '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+};
+function icon(name, cls = '') {
+  return `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[name] || ''}</svg>`;
+}
 
 /* ════════════════════════════════════════════════════════════════════════
    APP STATE
    ════════════════════════════════════════════════════════════════════════ */
+// localStorage can throw (private mode, blocked storage): never let settings break the app.
+function prefGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function prefSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }
+
+function initialTheme() {
+  const saved = prefGet('examprep_theme');
+  if (saved === 'dark' || saved === 'light') return saved;
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
 let state = {
   view: 'upload',
-  theme: localStorage.getItem('examprep_theme') || 'dark',
+  theme: initialTheme(),
   questions: [],
   fileName: '',
   quizQuestions: [],
@@ -668,7 +711,7 @@ let state = {
   discardedCount: 0,
   discardedItems: [],
   showSkippedLog: false,
-  forceImages: localStorage.getItem('examprep_force_images') === '1',
+  forceImages: prefGet('examprep_force_images') === '1',
 };
 
 const draft = getDraft();
@@ -679,430 +722,664 @@ if (draft && draft.quizQuestions && draft.quizQuestions.length > 0) {
 /* ════════════════════════════════════════════════════════════════════════
    RENDER
    ════════════════════════════════════════════════════════════════════════ */
-function render() {
-  document.documentElement.classList.toggle('dark', state.theme === 'dark');
-  const app = document.getElementById('app');
-  const hasQuestions = state.questions.length > 0;
+const GITHUB_URL = 'https://github.com/velieviemil/Exam-preparation-studio';
 
+// Problem reports are forwarded to this inbox by FormSubmit (formsubmit.co, free, no account).
+// The very first report triggers a one-time "Activate" email to this address; click it once.
+// After activating, FormSubmit gives you a random alias: put it in place of the address in
+// REPORT_ENDPOINT so the address isn't visible in the page source.
+const REPORT_EMAIL = 'veliyevv924@gmail.com';
+const REPORT_ENDPOINT = 'https://formsubmit.co/ajax/' + REPORT_EMAIL;
+let report = { email: '', msg: '', status: 'idle', error: '' };   // idle | sending | sent | failed
+
+// Guide pages (static) built by tools/build-pages.mjs from _pages/. One list per language.
+const GUIDES = {
+  az: { index: 'beledci/', items: [
+    { path: 'beledci/sinaq-imtahanina-hazirliq/', title: 'Test imtahanına necə hazırlaşmaq olar', text: 'Test bazasını hissələrə bölmək, hər gün 50 sualla məşq etmək və səhvləri düzgün təkrarlamaq üçün sadə plan.' },
+    { path: 'beledci/test-bazasini-sinaqa-cevirmek/', title: 'Test bazası PDF-ini sınağa necə çevirmək olar', text: 'PDF-i açmaqdan nəticələri yoxlamağa qədər addım-addım təlimat, telefonda və kompüterdə.' },
+    { path: 'beledci/pdf-formati-ve-problemler/', title: 'PDF formatı: tez-tez rast gəlinən problemlər', text: '√ işarəsi tapılmırsa, düsturlar boş görünürsə və ya sual buraxılıbsa nə etməli.' },
+  ] },
+  ru: { index: 'ru/rukovodstva/', items: [
+    { path: 'ru/rukovodstva/podgotovka-k-testovomu-ekzamenu/', title: 'Как подготовиться к тестовому экзамену', text: 'Простой план: разделить тестовую базу на части, решать по 50 вопросов в день и правильно повторять ошибки.' },
+    { path: 'ru/rukovodstva/kak-prevratit-testovuyu-bazu-v-test/', title: 'Как превратить тестовую базу в PDF в пробный тест', text: 'Пошаговая инструкция от открытия PDF до разбора результатов, на телефоне и компьютере.' },
+    { path: 'ru/rukovodstva/format-pdf-i-problemy/', title: 'Формат PDF: частые проблемы', text: 'Что делать, если не находится √, формулы пустые или вопрос пропущен.' },
+  ] },
+  en: { index: 'en/guides/', items: [
+    { path: 'en/guides/how-to-prepare-for-a-test-exam/', title: 'How to prepare for a test exam', text: 'A simple plan: split the test bank into ranges, practise 50 questions a day and review your mistakes the right way.' },
+    { path: 'en/guides/turn-a-test-bank-pdf-into-a-quiz/', title: 'How to turn a test bank PDF into a quiz', text: 'Step-by-step instructions from opening the PDF to reviewing your results, on phone and computer.' },
+    { path: 'en/guides/pdf-format-and-common-problems/', title: 'PDF format: common problems', text: 'What to do if the √ isn\'t found, formulas look empty or a question was skipped.' },
+  ] },
+};
+const guidesFor = () => GUIDES[LANG] || GUIDES.az;
+const INFO_PAGES = {
+  az: { privacy: 'mexfilik-siyaseti/', terms: 'istifade-sertleri/', contact: 'elaqe/' },
+  ru: { privacy: 'ru/konfidencialnost/', terms: 'ru/usloviya/', contact: 'ru/kontakty/' },
+  en: { privacy: 'en/privacy/', terms: 'en/terms/', contact: 'en/contact/' },
+};
+// While a PDF is loaded, content pages open in a new tab so the loaded test isn't lost.
+const keepOpen = () => state.questions.length > 0 ? ' target="_blank" rel="noopener"' : '';
+
+function adSlot(name) {
+  return typeof adSlotHtml === 'function' ? adSlotHtml(name, escapeHtml(t('ad.label'))) : '';
+}
+
+function activeTab() {
+  return { upload: 'upload', setup: 'setup', history: 'history', review: 'history' }[state.view] || '';
+}
+
+function navItems() {
+  return [
+    { view: 'upload',  icon: 'file',    label: t('nav.pdf') },
+    { view: 'setup',   icon: 'sliders', label: t('nav.setup') },
+    { view: 'history', icon: 'history', label: t('nav.history') },
+  ];
+}
+
+function render() {
+  const root = document.documentElement;
+  root.classList.toggle('dark', state.theme === 'dark');
+  root.lang = LANG;
+  document.body.dataset.view = state.loading ? 'loading' : state.view;
+
+  const tab = activeTab();
+  const items = navItems();
+  const tabLink = (it, cls) => `
+    <button type="button" class="${cls}" onclick="setView('${it.view}')" ${tab === it.view ? 'aria-current="page"' : ''}>
+      ${icon(it.icon)}<span>${escapeHtml(it.label)}</span>
+    </button>`;
+
+  const app = document.getElementById('app');
   app.innerHTML = `
-    <nav class="sticky top-0 z-50 flex items-center justify-between px-5 sm:px-7 py-3.5 bg-white dark:bg-[#1a1d27] border-b border-slate-200 dark:border-slate-700/60">
-      <div class="flex items-baseline gap-2"><div class="text-lg font-bold tracking-tight text-accent">Exam<span class="text-slate-800 dark:text-slate-100">Prep</span></div><span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-300" title="App version">v${APP_VERSION}</span></div>
-      <div class="flex gap-1">
-        ${hasQuestions ? `
-          <button onclick="setView('upload')" class="${navTabClass('upload')}">📄 Library</button>
-          <button onclick="setView('setup')"  class="${navTabClass('setup')}">⚙️ Setup</button>
-        ` : `<button class="${navTabClass('upload')}">📄 Upload</button>`}
-        <button onclick="setView('history')" class="${navTabClass('history')}">🕑 History</button>
+    <header class="topbar">
+      <div class="topbar__inner">
+        <a class="brand" href="./" onclick="setView('upload'); return false;">
+          <img class="brand__mark" src="./icon/icon-64.png" width="32" height="32" alt="">
+          <span class="brand__name">ExamPrep</span>
+          <span class="brand__ver" title="${escapeHtml(t('ui.version'))}">v${APP_VERSION}</span>
+        </a>
+        <nav class="tabs" aria-label="${escapeHtml(t('nav.main'))}">
+          ${items.map(it => tabLink(it, 'tab')).join('')}
+        </nav>
+        <div class="tools">
+          <div class="lang" id="lang">
+            <button type="button" class="lang__btn" id="lang-btn" onclick="toggleLangMenu()" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" aria-label="${escapeHtml(t('ui.language'))}: ${escapeHtml(LANGS[LANG].label)}">
+              ${icon('globe')}<span class="lang__current">${LANGS[LANG].short}</span>${icon('chevron', 'lang__chev')}
+            </button>
+            <div class="lang__menu" id="lang-menu" role="menu" hidden>
+              ${Object.entries(LANGS).map(([k, v]) => `
+                <button type="button" role="menuitemradio" aria-checked="${k === LANG}" class="lang__item" lang="${k}" onclick="pickLang('${k}')">
+                  <span class="lang__code">${v.short}</span><span class="lang__name">${escapeHtml(v.label)}</span>${k === LANG ? icon('check', 'lang__tick') : ''}
+                </button>`).join('')}
+            </div>
+          </div>
+          <button type="button" class="icon-btn" onclick="toggleTheme()" aria-label="${escapeHtml(state.theme === 'dark' ? t('ui.toLight') : t('ui.toDark'))}">
+            ${icon(state.theme === 'dark' ? 'sun' : 'moon')}
+          </button>
+        </div>
       </div>
-      <button onclick="toggleTheme()" class="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-base transition-colors">
-        ${state.theme === 'dark' ? '☀️' : '🌙'}
-      </button>
-    </nav>
-    <main class="flex-1 px-4 sm:px-6 py-8 max-w-3xl mx-auto w-full">
-      ${state.loading      ? renderLoading()  :
-        state.view==='upload'  ? renderUpload()   :
-        state.view==='setup'   ? renderSetup()    :
-        state.view==='quiz'    ? renderQuiz()     :
-        state.view==='results' ? renderResults()  :
-        state.view==='history' ? renderHistory()  :
-        state.view==='review'  ? renderReview()   : ''}
+    </header>
+    <main id="main" class="page">
+      ${state.loading            ? renderLoading()  :
+        state.view === 'upload'  ? renderUpload()   :
+        state.view === 'setup'   ? renderSetup()    :
+        state.view === 'quiz'    ? renderQuiz()     :
+        state.view === 'results' ? renderResults()  :
+        state.view === 'history' ? renderHistory()  :
+        state.view === 'review'  ? renderReview()   : ''}
     </main>
+    <nav class="bottom-nav" aria-label="${escapeHtml(t('nav.main'))}">
+      ${items.map(it => tabLink(it, 'bottom-nav__item')).join('')}
+    </nav>
   `;
   attachEventListeners();
+  if (typeof fillAdSlots === 'function') fillAdSlots();
 }
 
-function navTabClass(view) {
-  const active = state.view === view;
-  return `px-4 py-1.5 rounded-lg text-[13px] font-medium transition-colors ${
-    active
-      ? 'bg-accent/10 text-accent'
-      : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-  }`;
+function card(inner, extra = '') {
+  return `<section class="card ${extra}">${inner}</section>`;
 }
 
-function card(inner, extra='') {
-  return `<div class="bg-white dark:bg-[#1a1d27] border border-slate-200 dark:border-slate-700/60 rounded-2xl p-6 sm:p-7 ${extra}">${inner}</div>`;
+function notice(type, html) {
+  const ic = type === 'warn' ? 'alert' : type === 'error' ? 'alert' : 'check';
+  return `<div class="notice notice--${type}">${icon(ic)}<div>${html}</div></div>`;
 }
 
 /* ───────────────────────── LOADING ───────────────────────── */
 function renderLoading() {
   return `
-    <div class="flex flex-col items-center justify-center gap-4 py-16">
-      <div class="spinner w-9 h-9"></div>
-      <div id="loading-text" class="text-sm text-slate-500 dark:text-slate-400">${state.loadingText || 'Processing...'}</div>
+    <div class="loading" role="status">
+      <div class="spinner" aria-hidden="true"></div>
+      <div id="loading-text">${escapeHtml(state.loadingText || t('loading.default'))}</div>
     </div>`;
 }
 
 /* ───────────────────────── UPLOAD ───────────────────────── */
-function renderUpload() {
-  const mcqCount = state.questions.filter(q=>q.type==='mcq').length;
-  const noCheckCount = state.questions.filter(q=>q.noCheckmark).length;
-
-  const uploadCard = card(`
-    <h2 class="text-lg font-bold mb-1.5">Upload your exam PDF</h2>
-    <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">
-      Questions are detected by scanning for blocks of • / √ options. Math/equation options that can't be copied as text are captured as pictures from the PDF automatically.
-    </p>
-    <label class="flex items-center gap-2 text-[13px] text-slate-600 dark:text-slate-300 mb-4 cursor-pointer select-none">
-      <input type="checkbox" id="force-img" ${state.forceImages ? 'checked' : ''} onchange="toggleForceImages(this.checked)" class="w-4 h-4 accent-[#6c8ef5]">
-      Show every question as a picture of the PDF (use if equations look wrong or incomplete)
+function dropZone(compact) {
+  const opts = t('sample.o');
+  const sheet = compact ? '' : `
+    <div class="drop__sheet" aria-hidden="true">
+      <p class="drop__q"><span class="drop__num">1.</span>${escapeHtml(t('sample.q'))}</p>
+      <ul class="drop__opts">
+        ${opts.map((o, i) => `<li class="${i === 1 ? 'is-right' : ''}"><span class="drop__mk">${i === 1 ? '√' : '•'}</span>${escapeHtml(o)}</li>`).join('')}
+      </ul>
+    </div>`;
+  return `
+    <label id="drop-zone" class="drop${compact ? ' drop--compact' : ''}" for="pdf-input">
+      ${sheet}
+      <span class="drop__cta">
+        ${icon('upload')}
+        <span>
+          <span class="drop__title">${escapeHtml(compact ? t('loaded.replace') : t('drop.title'))}</span>
+          <span class="drop__sub">${escapeHtml(t('drop.sub'))}</span>
+        </span>
+      </span>
     </label>
-    <div id="drop-zone" class="relative border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-2xl py-14 px-7 text-center cursor-pointer hover:border-accent hover:bg-accent/5 transition-colors">
-      <input type="file" accept=".pdf" id="pdf-input" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
-      <div class="text-5xl mb-4 opacity-50">📄</div>
-      <div class="text-base font-semibold mb-1.5">Drop your PDF here</div>
-      <div class="text-sm text-slate-500 dark:text-slate-400">or click to browse — PDF files only</div>
-    </div>
-    ${state.parseError ? `<div class="mt-3 px-4 py-3 bg-amber-50 dark:bg-amber-500/10 border border-amber-400 rounded-xl text-sm text-amber-700 dark:text-amber-400">⚠️ ${state.parseError}</div>` : ''}
-  `);
+    <input type="file" accept=".pdf,application/pdf" id="pdf-input" class="sr-only" aria-label="${escapeHtml(t('drop.label'))}">
+    <label class="check">
+      <input type="checkbox" id="force-img" ${state.forceImages ? 'checked' : ''} onchange="toggleForceImages(this.checked)">
+      <span>${escapeHtml(t('force.label'))}</span>
+    </label>`;
+}
 
-  const resultsCard = state.questions.length > 0 ? card(`
-    <div class="flex items-start justify-between gap-4 mb-4">
-      <div>
-        <h2 class="text-lg font-bold mb-1">${escapeHtml(state.fileName)}</h2>
-        <div class="text-[13px] text-slate-500 dark:text-slate-400">
-          ${state.questions.length} questions parsed · ${mcqCount} multiple-choice ·
-          ${noCheckCount > 0
-            ? `<span class="text-amber-500 font-medium">⚠️ ${noCheckCount} without √ marker</span>`
-            : `<span class="text-emerald-500 font-medium">✓ all answers detected</span>`}
-          ${state.discardedCount > 0 ? ` · <span class="underline cursor-pointer" onclick="toggleSkippedLog()">${state.discardedCount} skipped (view log)</span>` : ''}
+function renderInfoPanel() {
+  const steps = t('how.steps');
+  const rules = t('format.rules');
+  const faq = t('faq');
+  return `
+    <div class="panel">
+      <section class="section" aria-labelledby="how-title">
+        <h2 class="section__title" id="how-title">${escapeHtml(t('how.title'))}</h2>
+        <ol class="steps">
+          ${steps.map(([h, d]) => `<li class="step"><h3>${escapeHtml(h)}</h3><p>${escapeHtml(d)}</p></li>`).join('')}
+        </ol>
+      </section>
+
+      ${adSlot('home')}
+
+      <section class="section section--split" aria-labelledby="format-title">
+        <div>
+          <h2 class="section__title" id="format-title">${escapeHtml(t('format.title'))}</h2>
+          <ul class="rules">${rules.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul>
         </div>
-      </div>
-      <button onclick="setView('setup')" class="shrink-0 px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-dark text-white text-sm font-semibold transition-colors">Start Quiz →</button>
-    </div>
-    <div class="h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-4">
-      <div class="h-full bg-emerald-400 rounded-full" style="width:100%"></div>
-    </div>
-    <div class="preview-box max-h-56 overflow-y-auto border border-slate-200 dark:border-slate-700/60 rounded-xl p-4 bg-slate-50 dark:bg-slate-800/40 text-slate-600 dark:text-slate-300">${
-      state.questions.slice(0, 6).map(q => {
-        const warn = q.noCheckmark ? ' ⚠️ no √ found — first option used as fallback' : '';
-        const optLines = q.options.map(o => `  ${o.letter === q.answer ? '√' : '•'} [${o.letter}] ${o.text || (o.img ? '🖼 (picture)' : '(empty)')}`).join('\n');
-        return `Q${q.id}: ${q.question}\n${optLines}\n→ Correct: ${q.answer}  (${q.options.length} options)${warn}`;
-      }).join('\n\n')
-    }${state.questions.length > 6 ? `\n\n… and ${state.questions.length - 6} more questions` : ''}</div>
-    ${(() => {
-      const iq = state.questions.find(q => (q.imageMode || q.stemImageMode) && (q.stemImg || q.options.some(o => o.img)));
-      if (!iq) return '';
-      return `<div class="mt-4"><div class="text-[13px] font-semibold text-slate-500 dark:text-slate-400 mb-2">🖼 Picture preview — Q${iq.id} (${state.questions.filter(q=>q.imageMode || q.stemImageMode).length} picture-based questions)</div>
-        <div class="flex flex-col gap-2 max-h-96 overflow-y-auto">
-          ${iq.stemImg ? `<div>${imgTag(iq.stemImg)}</div>` : ''}
-          ${iq.options.map(o => `<div class="flex items-center gap-2 ${o.letter===iq.answer?'ring-2 ring-emerald-400 rounded-lg':''}"><span class="text-xs font-bold w-5">${o.letter}</span>${o.img ? imgTag(o.img) : `<span class="text-sm">${escapeHtml(o.text) || '(no picture)'}</span>`}</div>`).join('')}
-        </div></div>`;
-    })()}
-  `) : '';
-
-  const skippedCard = state.discardedItems.length > 0 ? card(`
-    <div class="flex items-center justify-between gap-4 cursor-pointer" onclick="toggleSkippedLog()">
-      <div>
-        <h2 class="text-base font-bold mb-1">⚠️ Skipped Items Log (${state.discardedItems.length})</h2>
-        <div class="text-[13px] text-slate-500 dark:text-slate-400">Text blocks that ended up with fewer than 2 options. Check console for full table too.</div>
-      </div>
-      <button class="shrink-0 px-3.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">${state.showSkippedLog ? 'Hide ▲' : 'Show ▼'}</button>
-    </div>
-    ${state.showSkippedLog ? `
-      <div class="h-px bg-slate-200 dark:bg-slate-700/60 my-4"></div>
-      <div class="preview-box max-h-80 overflow-y-auto border border-slate-200 dark:border-slate-700/60 rounded-xl p-4 bg-slate-50 dark:bg-slate-800/40 text-slate-600 dark:text-slate-300">${
-        state.discardedItems.map(d =>
-          `#${d.id} — ${d.optionCount} option(s) found\n"${d.question.slice(0,160)}${d.question.length>160?'…':''}"` +
-          (d.options.length > 0 ? '\n  ' + d.options.map(o=>`• ${o}`).join('\n  ') : '')
-        ).join('\n\n')
-      }</div>
-      <div class="text-[12.5px] text-slate-500 dark:text-slate-400 mt-3">
-        Tip: if a skipped block is a real question missing its √, the checkmark glyph may not have been extractable as text on that line (e.g. it was rendered as an image).
-      </div>
-    ` : ''}
-  `) : '';
-
-  const formatCard = card(`
-    <h3 class="text-[13px] font-semibold text-slate-500 dark:text-slate-400 mb-3">How parsing works</h3>
-    <div class="preview-box border border-slate-200 dark:border-slate-700/60 rounded-xl p-4 bg-slate-50 dark:bg-slate-800/40 text-slate-600 dark:text-slate-300">— Text accumulates as the question description until a block of options starts.
-— Options begin with • (wrong) or √ (correct). Any number of options works (3, 4, 5+).
-— Numbers inside the text (e.g. "1. Latınca... 2. Yazılı...") stay part of the question — they do NOT start new questions.
-— A new question starts only when, after collecting options, normal text appears again.
-— Blocks with fewer than 2 options are discarded and logged, not shown as fake questions.
-
-Example:
-Cinayət hüququnda termin nəyi bildirir?
+        <figure class="example">
+          <figcaption>${escapeHtml(t('format.example'))}</figcaption>
+<pre>Cinayət hüququnda termin nəyi bildirir?
 1. Latınca "delictum" sözündən yaranıb
 2. Hüquqazidd əməli bildirir
    • Mülki hüquq pozuntusu
-   √ Cinayət əməlini bildirən termin
+   <b>√ Cinayət əməlini bildirən termin</b>
    • İnzibati xəta
-   • Mülki müqavilə pozuntusu</div>
-  `, 'mt-5');
+   • Mülki müqavilə pozuntusu</pre>
+        </figure>
+      </section>
 
-  return uploadCard + resultsCard + skippedCard + formatCard;
+      <section class="section byo" aria-labelledby="byo-title">
+        ${icon('lock', 'byo__icon')}
+        <div>
+          <h2 class="section__title" id="byo-title">${escapeHtml(t('byo.title'))}</h2>
+          <p>${escapeHtml(t('byo.text'))}</p>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="faq-title">
+        <h2 class="section__title" id="faq-title">${escapeHtml(t('faq.title'))}</h2>
+        <div class="faq">
+          ${faq.map(([q, a]) => `<details><summary>${escapeHtml(q)}${icon('chevron')}</summary><p>${escapeHtml(a)}</p></details>`).join('')}
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="guides-title">
+        <div class="row-between section__headrow">
+          <h2 class="section__title" id="guides-title">${escapeHtml(t('guides.title'))}</h2>
+          <a class="link-more" href="./${guidesFor().index}"${keepOpen()}>${escapeHtml(t('guides.all'))}${icon('right')}</a>
+        </div>
+        <ul class="guide-list">
+          ${guidesFor().items.map(g => `<li><a class="guide-card" href="./${g.path}"${keepOpen()}>
+            <span class="guide-card__title">${escapeHtml(g.title)}</span>
+            <span class="guide-card__text">${escapeHtml(g.text)}</span>
+            <span class="guide-card__more">${escapeHtml(t('guides.read'))}${icon('right')}</span>
+          </a></li>`).join('')}
+        </ul>
+      </section>
+
+      ${renderReport()}
+
+      <footer class="site-footer">
+        <nav class="site-footer__links" aria-label="${escapeHtml(t('footer.guides'))}">
+          <a href="./${guidesFor().index}"${keepOpen()}>${escapeHtml(t('footer.guides'))}</a>
+          <a href="./${(INFO_PAGES[LANG] || INFO_PAGES.az).privacy}"${keepOpen()}>${escapeHtml(t('footer.privacy'))}</a>
+          <a href="./${(INFO_PAGES[LANG] || INFO_PAGES.az).terms}"${keepOpen()}>${escapeHtml(t('footer.terms'))}</a>
+          <a href="./${(INFO_PAGES[LANG] || INFO_PAGES.az).contact}"${keepOpen()}>${escapeHtml(t('footer.contact'))}</a>
+        </nav>
+        <span>${escapeHtml(t('footer.made'))}</span>
+        <span><a href="#report">${escapeHtml(t('report.title'))}</a> · <a href="${GITHUB_URL}" rel="noopener" target="_blank">${escapeHtml(t('footer.source'))}</a> · v${APP_VERSION}</span>
+      </footer>
+    </div>`;
+}
+
+// Words like "PDF-ini" must not break at the hyphen in big headings.
+function keepHyphenated(html) { return html.replace(/(\S+-\S+)/g, '<span class="nowrap">$1</span>'); }
+
+function renderReport() {
+  if (report.status === 'sent') {
+    return `
+      <section class="section report" id="report" aria-labelledby="report-title">
+        <h2 class="section__title" id="report-title">${escapeHtml(t('report.title'))}</h2>
+        ${notice('info', escapeHtml(t('report.sent')))}
+        <button type="button" class="btn btn--secondary report__again" onclick="resetReport()">${escapeHtml(t('report.another'))}</button>
+      </section>`;
+  }
+  const sending = report.status === 'sending';
+  return `
+    <section class="section report" id="report" aria-labelledby="report-title">
+      <div class="report__intro">
+        <h2 class="section__title" id="report-title">${escapeHtml(t('report.title'))}</h2>
+        <p class="muted">${escapeHtml(t('report.lead'))}</p>
+      </div>
+      <form class="report__form" onsubmit="sendReport(event)" novalidate>
+        <div class="field field--tight">
+          <label class="field__label" for="report-email">${escapeHtml(t('report.email'))}</label>
+          <input class="input" type="email" id="report-email" name="email" autocomplete="email" inputmode="email" required maxlength="200"
+            value="${escapeHtml(report.email)}" oninput="reportInput('email', this.value)" aria-describedby="report-email-hint">
+          <span class="field__hint" id="report-email-hint">${escapeHtml(t('report.emailHint'))}</span>
+        </div>
+        <div class="field field--tight">
+          <label class="field__label" for="report-msg">${escapeHtml(t('report.msg'))}</label>
+          <textarea class="input textarea" id="report-msg" name="message" rows="5" required maxlength="4000"
+            placeholder="${escapeHtml(t('report.msgPh'))}" oninput="reportInput('msg', this.value)">${escapeHtml(report.msg)}</textarea>
+        </div>
+        <input type="text" name="_honey" id="report-honey" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div id="report-status" aria-live="polite">${report.error ? notice('error', escapeHtml(report.error)) : ''}</div>
+        <p class="muted small">${escapeHtml(t('report.privacy'))}</p>
+        <button type="submit" class="btn btn--primary report__send" ${sending ? 'disabled' : ''}>
+          ${sending ? `<span class="spinner spinner--sm" aria-hidden="true"></span>${escapeHtml(t('report.sending'))}` : escapeHtml(t('report.send'))}
+        </button>
+      </form>
+    </section>`;
+}
+
+function reportInput(field, value) {
+  report[field] = value;
+  if (report.error) { report.error = ''; const st = document.getElementById('report-status'); if (st) st.innerHTML = ''; }
+}
+
+function rerenderReport() {
+  const el = document.getElementById('report');
+  if (!el) return;
+  el.outerHTML = renderReport();
+}
+
+function resetReport() {
+  report = { email: report.email, msg: '', status: 'idle', error: '' };
+  rerenderReport();
+  const m = document.getElementById('report-msg'); if (m) m.focus();
+}
+
+async function sendReport(e) {
+  e.preventDefault();
+  if (report.status === 'sending') return;
+  const email = report.email.trim(), msg = report.msg.trim();
+  const showError = (text, focusId) => {
+    report.error = text; rerenderReport();
+    const f = document.getElementById(focusId); if (f) f.focus();
+  };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return showError(t('report.badEmail'), 'report-email');
+  if (msg.length < 10) return showError(t('report.short'), 'report-msg');
+
+  // Bots fill the hidden field; pretend it worked and send nothing.
+  if (document.getElementById('report-honey')?.value) { report = { ...report, msg: '', status: 'sent', error: '' }; rerenderReport(); return; }
+
+  report.status = 'sending'; report.error = ''; rerenderReport();
+  try {
+    const res = await fetch(REPORT_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        _subject: 'ExamPrep Studio: problem report',
+        _replyto: email,
+        _template: 'table',
+        email,
+        message: msg,
+        version: APP_VERSION,
+        language: LANG,
+        page: location.origin + location.pathname,
+        browser: navigator.userAgent,
+        screen: `${window.innerWidth}×${window.innerHeight}`,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || String(data.success) !== 'true') throw new Error(data.message || res.status);
+    report = { email, msg: '', status: 'sent', error: '' };
+  } catch (err) {
+    console.warn('Report failed', err);
+    report.status = 'failed';
+    report.error = t('report.failed', { email: REPORT_EMAIL });
+  }
+  rerenderReport();
+}
+
+function renderUpload() {
+  const hasQ = state.questions.length > 0;
+  const errorHtml = state.parseError ? notice('warn', escapeHtml(state.parseError)) : '';
+
+  if (!hasQ) {
+    return `
+      <section class="hero">
+        <div class="hero__text">
+          <h1 class="hero__title">${keepHyphenated(escapeHtml(t('hero.title')))}</h1>
+          <p class="hero__lead">${escapeHtml(t('hero.lead')).replace('• / √', '<span class="nowrap">• / √</span>')}</p>
+          <label class="btn btn--primary btn--lg hero__cta" for="pdf-input">${icon('upload')}${escapeHtml(t('hero.cta'))}</label>
+          <p class="hero__note">${icon('lock')}${escapeHtml(t('hero.note'))}</p>
+        </div>
+        <div class="hero__drop">
+          ${dropZone(false)}
+          ${errorHtml}
+        </div>
+      </section>
+      ${renderInfoPanel()}`;
+  }
+
+  const mcqCount = state.questions.filter(q => q.type === 'mcq').length;
+  const noCheckCount = state.questions.filter(q => q.noCheckmark).length;
+
+  const previewText = state.questions.slice(0, 6).map(q => {
+    const warn = q.noCheckmark ? `  (${t('loaded.fallback')})` : '';
+    const optLines = q.options.map(o => `  ${o.letter === q.answer ? '√' : '•'} [${o.letter}] ${o.text || (o.img ? t('loaded.picture') : t('loaded.empty'))}`).join('\n');
+    return `${q.id}. ${q.question}\n${optLines}\n  ${t('loaded.correct')}: ${q.answer}${warn}`;
+  }).join('\n\n') + (state.questions.length > 6 ? `\n\n${t('loaded.more', { n: state.questions.length - 6 })}` : '');
+
+  const pictureHtml = (() => {
+    const iq = state.questions.find(q => (q.imageMode || q.stemImageMode) && (q.stemImg || q.options.some(o => o.img)));
+    if (!iq) return '';
+    const n = state.questions.filter(q => q.imageMode || q.stemImageMode).length;
+    return `
+      <div class="pic-preview">
+        <h3 class="subhead">${icon('image')}${escapeHtml(t('loaded.pictureTitle', { id: iq.id, n }))}</h3>
+        <div class="pic-preview__list">
+          ${iq.stemImg ? `<div>${imgTag(iq.stemImg)}</div>` : ''}
+          ${iq.options.map(o => `<div class="pic-opt ${o.letter === iq.answer ? 'is-right' : ''}"><span class="pic-opt__key">${o.letter}</span>${o.img ? imgTag(o.img) : `<span>${escapeHtml(o.text) || escapeHtml(t('loaded.noPicture'))}</span>`}</div>`).join('')}
+        </div>
+      </div>`;
+  })();
+
+  const loadedCard = card(`
+    <div class="card__head">
+      <div class="min-0">
+        <h1 class="card__title file-name">${icon('file')}<span>${escapeHtml(state.fileName)}</span></h1>
+        <ul class="facts">
+          <li>${escapeHtml(t('loaded.count', { n: state.questions.length }))}</li>
+          <li>${escapeHtml(t('loaded.mcq', { n: mcqCount }))}</li>
+          ${noCheckCount > 0
+            ? `<li class="fact--warn">${icon('alert')}${escapeHtml(t('loaded.noCheck', { n: noCheckCount }))}</li>`
+            : `<li class="fact--ok">${icon('check')}${escapeHtml(t('loaded.allAnswers'))}</li>`}
+          ${state.discardedCount > 0 ? `<li><button type="button" class="link" onclick="toggleSkippedLog()">${escapeHtml(t('loaded.skipped', { n: state.discardedCount }))}</button></li>` : ''}
+        </ul>
+      </div>
+      <button type="button" class="btn btn--primary" onclick="setView('setup')">${escapeHtml(t('loaded.next'))}${icon('right')}</button>
+    </div>
+    <h2 class="subhead">${escapeHtml(t('loaded.preview'))}</h2>
+    <pre class="preview">${escapeHtml(previewText)}</pre>
+    ${pictureHtml}
+  `);
+
+  const skippedCard = state.discardedItems.length > 0 ? card(`
+    <button type="button" class="disclosure" onclick="toggleSkippedLog()" aria-expanded="${state.showSkippedLog}">
+      <span>
+        <span class="card__title card__title--sm">${escapeHtml(t('skipped.title', { n: state.discardedItems.length }))}</span>
+        <span class="muted small">${escapeHtml(t('skipped.desc'))}</span>
+      </span>
+      <span class="disclosure__btn">${escapeHtml(state.showSkippedLog ? t('skipped.hide') : t('skipped.show'))}${icon('chevron', state.showSkippedLog ? 'flip' : '')}</span>
+    </button>
+    ${state.showSkippedLog ? `
+      <pre class="preview preview--tall">${escapeHtml(
+        state.discardedItems.map(d =>
+          `#${d.id} (${t('skipped.found', { n: d.optionCount })})\n"${d.question.slice(0, 160)}${d.question.length > 160 ? '…' : ''}"` +
+          (d.options.length > 0 ? '\n  ' + d.options.map(o => `• ${o}`).join('\n  ') : '')
+        ).join('\n\n')
+      )}</pre>
+      <p class="muted small">${escapeHtml(t('skipped.tip'))}</p>
+    ` : ''}
+  `) : '';
+
+  const replaceCard = card(dropZone(true) + errorHtml, 'card--quiet');
+
+  return `<div class="stack">${loadedCard}${skippedCard}${replaceCard}</div>${renderInfoPanel()}`;
 }
 
 /* ───────────────────────── SETUP ───────────────────────── */
 function renderSetup() {
   const total = state.questions.length;
+  if (total === 0) {
+    return card(`
+      <div class="empty">
+        ${icon('file', 'empty__icon')}
+        <p class="empty__title">${escapeHtml(t('setup.empty'))}</p>
+        <button type="button" class="btn btn--primary" onclick="setView('upload')">${icon('upload')}${escapeHtml(t('hist.emptyCta'))}</button>
+      </div>`) + renderDraftCard();
+  }
   const from  = state.quizRange.from;
   const to    = state.quizRange.to;
   const count = Math.max(0, to - from + 1);
-  const valid = count >= 50 && from >= 1 && to <= total && from < to;
-  const hasDraft = !!(getDraft() && getDraft().quizQuestions);
+  const quizCount = Math.min(50, total);
+  const valid = count >= quizCount && from >= 1 && to <= total && from <= to;
+
+  const numInput = (id, val, extra = '') =>
+    `<input class="input" type="number" inputmode="numeric" id="${id}" value="${val}" min="1" max="${total}" oninput="updateRange()" ${extra}>`;
+
   const setupCard = card(`
-    <h2 class="text-lg font-bold mb-1">Configure your quiz</h2>
-    <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">${total} questions available from <strong>${escapeHtml(state.fileName)}</strong></p>
-    <div class="mb-6">
-      <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
-        Number of questions
-      </div>
-      <input type="number" id="quiz-count"
-        value="${Math.min(50, total)}"
-        min="1" max="${total}"
-        oninput="updateRange()"
-        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent">
+    <h1 class="card__title">${escapeHtml(t('setup.title'))}</h1>
+    <p class="muted">${t('setup.available', { n: total, file: escapeHtml(state.fileName) })}</p>
+
+    <div class="field">
+      <label class="field__label" for="quiz-count">${escapeHtml(t('setup.count'))}</label>
+      ${numInput('quiz-count', quizCount)}
     </div>
 
-    <h3 class="text-[13px] font-semibold text-slate-500 dark:text-slate-400 mb-3">Question range</h3>
-    <div class="grid grid-cols-2 gap-4 mb-5">
-      <div>
-        <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">From question</div>
-        <input type="number" id="range-from" value="${from}" min="1" max="${total}" oninput="updateRange()"
-          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent">
+    <fieldset class="field">
+      <legend class="field__label">${escapeHtml(t('setup.range'))}</legend>
+      <div class="grid-2">
+        <div>
+          <label class="field__sub" for="range-from">${escapeHtml(t('setup.from'))}</label>
+          ${numInput('range-from', from)}
+        </div>
+        <div>
+          <label class="field__sub" for="range-to">${escapeHtml(t('setup.to'))}</label>
+          ${numInput('range-to', to)}
+        </div>
       </div>
-      <div>
-        <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">To question</div>
-        <input type="number" id="range-to" value="${to}" min="1" max="${total}" oninput="updateRange()"
-          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent">
-      </div>
-    </div>
-    <div id="range-status">${rangeStatusHtml(count, Math.min(50, total))}</div>
-    <div class="h-px bg-slate-200 dark:bg-slate-700/60 my-6"></div>
-    <div class="flex items-center justify-between gap-4">
-      <div class="text-[13px] text-slate-500 dark:text-slate-400">Choose how many questions you want. They will be randomly picked from your selected range.</div>
-      <button id="start-quiz-btn" ${valid?'':'disabled'} onclick="startQuiz()"
-        class="shrink-0 px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-dark text-white text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-        Start Exam →
+    </fieldset>
+
+    <div id="range-status" aria-live="polite">${rangeStatusHtml(count, quizCount)}</div>
+
+    <div class="card__foot">
+      <p class="muted small">${escapeHtml(t('setup.hint'))}</p>
+      <button type="button" id="start-quiz-btn" class="btn btn--primary btn--lg" ${valid ? '' : 'disabled'} onclick="startQuiz()">
+        ${escapeHtml(t('setup.start'))}${icon('right')}
       </button>
     </div>
   `);
 
-  const draftCard = hasDraft ? card(`
-    <div class="flex items-center justify-between gap-4">
+  return `<div class="stack">${setupCard}${renderDraftCard()}</div>`;
+}
+
+function renderDraftCard() {
+  const d = getDraft();
+  if (!(d && d.quizQuestions)) return '';
+  return card(`
+    <div class="row-between">
       <div>
-        <h3 class="text-sm font-semibold mb-0.5">Resume saved quiz</h3>
-        <div class="text-[13px] text-slate-500 dark:text-slate-400">You have an in-progress exam saved.</div>
+        <h2 class="card__title card__title--sm">${escapeHtml(t('draft.title'))}</h2>
+        <p class="muted small">${escapeHtml(t('draft.desc'))}</p>
       </div>
-      <div class="flex gap-2 shrink-0">
-        <button onclick="resumeDraft()" class="px-3.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs font-semibold">Resume</button>
-        <button onclick="discardDraft()" class="px-3.5 py-2 rounded-lg bg-red-50 dark:bg-red-500/10 border border-red-400 text-red-500 text-xs font-semibold">Discard</button>
+      <div class="btn-row">
+        <button type="button" class="btn btn--secondary btn--sm" onclick="resumeDraft()">${escapeHtml(t('draft.resume'))}</button>
+        <button type="button" class="btn btn--danger btn--sm" onclick="discardDraft()">${escapeHtml(t('draft.discard'))}</button>
       </div>
     </div>
-  `, 'mt-5') : '';
-
-  return setupCard + draftCard;
+  `, 'card--quiet');
 }
-// changes for new question count
+
 function rangeStatusHtml(count, quizCount = 50) {
   if (!Number.isInteger(count) || !Number.isInteger(quizCount) ||
       count < 1 || quizCount < 1) {
     return '';
   }
-
-  if (count < quizCount) {
-    return `<div class="px-4 py-3 bg-amber-50 dark:bg-amber-500/10 border border-amber-400 rounded-xl text-sm text-amber-700 dark:text-amber-400">
-      ⚠️ Minimum range is ${quizCount} questions. Current selection: ${count} question${count !== 1 ? 's' : ''}.
-    </div>`;
-  }
-
-  if (count === quizCount) {
-    return `<div class="px-4 py-3 bg-accent/5 border border-accent rounded-xl text-sm text-accent">
-      ✓ Exactly ${quizCount} questions selected — all ${quizCount} will be used in your quiz.
-    </div>`;
-  }
-
-  if (count > quizCount) {
-    return `<div class="px-4 py-3 bg-accent/5 border border-accent rounded-xl text-sm text-accent">
-      ✓ ${count} questions in range — <strong>${quizCount} will be picked randomly</strong> from this pool for your quiz.
-    </div>`;
-  }
-
-  return '';
+  if (count < quizCount) return notice('warn', escapeHtml(t('range.min', { q: quizCount, c: count })));
+  if (count === quizCount) return notice('info', escapeHtml(t('range.exact', { q: quizCount })));
+  return notice('info', escapeHtml(t('range.more', { q: quizCount, c: count })));
 }
+
 /* ───────────────────────── QUIZ ───────────────────────── */
 function renderQuiz() {
   const q = state.quizQuestions[state.currentIdx];
-  if (!q) return card('<div class="text-center text-slate-400 py-16">No question found.</div>');
+  if (!q) return card(`<p class="empty">${escapeHtml(t('quiz.none'))}</p>`);
 
   const total    = state.quizQuestions.length;
   const answered = Object.keys(state.userAnswers).length;
   const pct      = Math.round(((state.currentIdx + 1) / total) * 100);
-  const userAns = state.userAnswers[state.currentIdx] || '';
+  const userAns  = state.userAnswers[state.currentIdx] || '';
   const answerRevealed = !!state.revealedAnswers?.[q.id];
+  const isLast = state.currentIdx === total - 1;
 
   return card(`
-    <div class="flex items-center justify-between mb-5">
-      <div class="inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
-        Question ${state.currentIdx + 1} of ${total}
-      </div>
-      <div class="text-xs text-slate-400 dark:text-slate-500">${answered} answered · ${total - answered} remaining</div>
+    <div class="quiz__top">
+      <span class="chip">${escapeHtml(t('quiz.progress', { i: state.currentIdx + 1, n: total }))}</span>
+      <span class="muted small">${escapeHtml(t('quiz.answered', { a: answered, r: total - answered }))}</span>
     </div>
-    <div class="h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-6">
-      <div class="h-full bg-accent rounded-full transition-all duration-300" style="width:${pct}%"></div>
+    <div class="progress" role="progressbar" aria-valuemin="1" aria-valuemax="${total}" aria-valuenow="${state.currentIdx + 1}">
+      <span style="width:${pct}%"></span>
     </div>
-    <div class="text-base font-medium leading-relaxed mb-7 whitespace-pre-wrap">${stemHtml(q)}</div>
-    <div class="flex flex-col gap-2.5">
-      ${q.options.map(opt => `
-        <div onclick="selectAnswer('${opt.letter}')"
-          class="flex items-start gap-3 px-4 py-3.5 rounded-xl border-[1.5px] cursor-pointer transition-colors ${
-            answerRevealed && opt.letter === q.answer
-              ? 'border-green-500 bg-green-50 dark:bg-green-500/10'
-              : userAns === opt.letter
-                ? 'border-accent bg-accent/10'
-                : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800/50'
-          }">
-          <div class="w-7 h-7 min-w-7 rounded-md flex items-center justify-center text-xs font-bold transition-colors ${
-            answerRevealed && opt.letter === q.answer
-              ? 'bg-green-500 text-white'
-              : userAns === opt.letter
-                ? 'bg-accent text-white'
-                : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
-          }">${opt.letter}</div>
-          <div class="text-sm leading-relaxed pt-0.5 min-w-0">${optHtml(opt)}</div>
-        </div>
-      `).join('')}
+    <div class="quiz__stem">${stemHtml(q)}</div>
+    <div class="options" role="group" aria-label="${escapeHtml(t('quiz.options'))}">
+      ${q.options.map(opt => {
+        const right = answerRevealed && opt.letter === q.answer;
+        const chosen = userAns === opt.letter;
+        return `
+        <button type="button" class="option${right ? ' is-right' : ''}${chosen ? ' is-chosen' : ''}" onclick="selectAnswer('${opt.letter}')" aria-pressed="${chosen}">
+          <span class="option__key">${right ? icon('check') : opt.letter}</span>
+          <span class="option__text">${optHtml(opt)}</span>
+        </button>`;
+      }).join('')}
     </div>
 
-    <div class="mt-5">
-      <button onclick="revealAnswer()"
-        class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-        ${answerRevealed ? 'Cavabı gizlət' : 'Cavabı göstər'}
+    <div class="quiz__aux">
+      <button type="button" class="btn btn--ghost btn--sm" onclick="revealAnswer()" aria-pressed="${answerRevealed}">
+        ${icon(answerRevealed ? 'eyeOff' : 'eye')}${escapeHtml(answerRevealed ? t('quiz.hide') : t('quiz.show'))}
+      </button>
+      <button type="button" class="btn btn--ghost btn--sm btn--warn-text" onclick="confirmFinish()">
+        ${icon('flag')}${escapeHtml(t('quiz.finishExam'))}
       </button>
     </div>
 
-
-
-    <div class="flex items-center justify-between gap-3 mt-8">
-      <button ${state.currentIdx===0?'disabled':''} onclick="navigate(-1)"
-        class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed">
-        ← Previous
+    <div class="quiz-nav">
+      <button type="button" class="btn btn--secondary" ${state.currentIdx === 0 ? 'disabled' : ''} onclick="navigate(-1)">
+        ${icon('left')}${escapeHtml(t('quiz.prev'))}
       </button>
-      <button onclick="confirmFinish()" class="px-5 py-2.5 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-400 text-red-500 text-sm font-semibold">
-        Finish Exam
-      </button>
-      <button onclick="navigate(1)" class="px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-dark text-white text-sm font-semibold">
-        ${state.currentIdx === total - 1 ? 'Finish →' : 'Next →'}
+      <button type="button" class="btn btn--primary" onclick="navigate(1)">
+        ${escapeHtml(isLast ? t('quiz.finish') : t('quiz.next'))}${icon(isLast ? 'flag' : 'right')}
       </button>
     </div>
-  `);
+  `, 'quiz');
 }
 
 function revealAnswer() {
   const q = state.quizQuestions[state.currentIdx];
   if (!q) return;
-
-  if (!state.revealedAnswers) {
-    state.revealedAnswers = {};
-  }
-
+  if (!state.revealedAnswers) state.revealedAnswers = {};
   state.revealedAnswers[q.id] = !state.revealedAnswers[q.id];
-
   render();
 }
 
 /* ───────────────────────── RESULTS ───────────────────────── */
+function gradeClass(pct) { return pct >= 70 ? 'good' : pct >= 50 ? 'mid' : 'low'; }
+
+function scoreBlock(correct, total, pct, timeStr) {
+  return `
+    <div class="score score--${gradeClass(pct)}" style="--p:${pct}">
+      <div class="score__ring"><span class="score__num">${pct}%</span><span class="score__label">${escapeHtml(t('res.score'))}</span></div>
+    </div>
+    <dl class="stats">
+      <div class="stat stat--ok"><dt>${escapeHtml(t('res.correct'))}</dt><dd>${correct}</dd></div>
+      <div class="stat stat--bad"><dt>${escapeHtml(t('res.wrong'))}</dt><dd>${total - correct}</dd></div>
+      ${timeStr !== null ? `<div class="stat"><dt>${escapeHtml(t('res.time'))}</dt><dd>${escapeHtml(timeStr)}</dd></div>` : ''}
+    </dl>`;
+}
+
+function resultList(items) {
+  // CRUCIAL SORTING RULE: wrong answers first, correct answers after.
+  const sortedItems = [...items].sort((a, b) => {
+    if (a.isCorrect === b.isCorrect) return 0;
+    return a.isCorrect ? 1 : -1;
+  });
+  const total = items.length;
+  const wrongCount = sortedItems.filter(i => !i.isCorrect).length;
+
+  return sortedItems.map((item, idx) => {
+    const isFirstCorrect = item.isCorrect && idx === wrongCount;
+    const header = idx === 0 && wrongCount > 0
+      ? `<h2 class="list-head list-head--bad">${icon('x')}${escapeHtml(t('res.wrongHead', { n: wrongCount }))}</h2>`
+      : (idx === 0 && wrongCount === 0
+        ? `<h2 class="list-head list-head--ok">${icon('check')}${escapeHtml(t('res.allRight'))}</h2>`
+        : '');
+    const correctHeader = isFirstCorrect && wrongCount > 0
+      ? `<h2 class="list-head list-head--ok">${icon('check')}${escapeHtml(t('res.rightHead', { n: total - wrongCount }))}</h2>`
+      : '';
+    return header + correctHeader + renderResultItem(item);
+  }).join('');
+}
+
 function renderResults() {
   const r       = state.reviewData || buildReviewData();
   const total   = r.items.length;
   const correct = r.items.filter(i => i.isCorrect).length;
-  const wrong   = total - correct;
   const pct     = Math.round((correct / total) * 100);
   const timeStr = r.duration ? formatDuration(r.duration) : '—';
 
-  // CRUCIAL SORTING RULE: wrong answers first, correct answers after.
-  const sortedItems = [...r.items].sort((a, b) => {
-    if (a.isCorrect === b.isCorrect) return 0;
-    return a.isCorrect ? 1 : -1; // incorrect (false) sorts before correct (true)
-  });
-
-  const ringColor = pct>=70?'border-emerald-400':pct>=50?'border-amber-400':'border-red-400';
-
   const summaryCard = card(`
-    <div class="text-center">
-      <h2 class="text-lg font-bold mb-5">Exam complete</h2>
-      <div class="w-28 h-28 rounded-full border-4 ${ringColor} flex flex-col items-center justify-center mx-auto mb-7">
-        <div class="text-2xl font-bold">${pct}%</div>
-        <div class="text-[11px] text-slate-400">Score</div>
-      </div>
-      <div class="grid grid-cols-3 gap-3.5 mb-7">
-        <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4">
-          <div class="text-xl font-bold text-emerald-500">${correct}</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400">Correct</div>
-        </div>
-        <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4">
-          <div class="text-xl font-bold text-red-500">${wrong}</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400">Wrong</div>
-        </div>
-        <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4">
-          <div class="text-xl font-bold">${timeStr}</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400">Time</div>
-        </div>
-      </div>
-      <div class="flex justify-center gap-3">
-        <button onclick="setView('setup')" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-sm font-semibold">New Quiz</button>
-        <button onclick="setView('history')" class="px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-dark text-white text-sm font-semibold">View History</button>
-      </div>
+    <h1 class="card__title center">${escapeHtml(t('res.title'))}</h1>
+    ${scoreBlock(correct, total, pct, timeStr)}
+    <div class="btn-row center">
+      <button type="button" class="btn btn--secondary" onclick="setView('setup')">${escapeHtml(t('res.new'))}</button>
+      <button type="button" class="btn btn--primary" onclick="setView('history')">${escapeHtml(t('res.history'))}</button>
     </div>
   `);
 
-  const wrongCount = sortedItems.filter(i=>!i.isCorrect).length;
-
-  const itemsHtml = sortedItems.map((item, idx) => {
-    // Insert a section divider right where we transition from wrong → correct
-    const isFirstCorrect = item.isCorrect && idx === wrongCount;
-    const header = idx === 0 && wrongCount > 0
-      ? `<h3 class="text-red-500 text-sm font-bold mb-3.5 mt-7">❌ Incorrect answers (${wrongCount}) — review these first</h3>`
-      : (idx === 0 && wrongCount === 0
-        ? `<h3 class="text-emerald-500 text-sm font-bold mb-3.5 mt-7">✅ All correct!</h3>`
-        : '');
-    const correctHeader = isFirstCorrect
-      ? `<h3 class="text-emerald-500 text-sm font-bold mb-3.5 mt-7">✅ Correct answers (${total - wrongCount})</h3>`
-      : '';
-    return header + correctHeader + renderResultItem(item);
-  }).join('');
-
-  return summaryCard + itemsHtml;
+  return summaryCard + adSlot('results') + `<div class="results">${resultList(r.items)}</div>`;
 }
 
 function renderResultItem(item) {
-  const ua = item.userAnswer || '(not answered)';
+  const ua = item.userAnswer || '';
   const ca = item.correctAnswer;
   const getOptionText = (letter) => {
     if (!letter || !item.options) return '';
-
     const option = item.options.find(opt => opt.letter === letter);
-
     return option ? ` — ${optHtml(option)}` : '';
   };
   const imgs = getQImgs(item);
   const optImgFor = (letter) => {
     if (!imgs || !letter) return '';
     const im = imgs.o[letter.charCodeAt(0) - 65];
-    return im ? '<div class="mt-1.5">' + imgTag(im) + '</div>' : '';
+    return im ? '<div class="answer__img">' + imgTag(im) + '</div>' : '';
   };
-  const border = item.isCorrect ? 'border-emerald-400 bg-emerald-50 dark:bg-emerald-500/10' : 'border-red-400 bg-red-50 dark:bg-red-500/10';
-  const badge = item.isCorrect
-    ? '<span class="inline-flex items-center text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-400 text-black mb-2.5">✓ Correct</span>'
-    : '<span class="inline-flex items-center text-xs font-bold px-2.5 py-1 rounded-md bg-red-500 text-white mb-2.5">✗ Wrong</span>';
   return `
-    <div class="border-[1.5px] ${border} rounded-xl p-4.5 mb-3 p-4">
-      ${badge}
-      <div class="text-sm font-medium mb-2.5 whitespace-pre-wrap">Q${item.originalId}: ${imgs && imgs.s ? '<div class="mt-1.5">' + imgTag(imgs.s) + '</div>' : escapeHtml(item.question)}</div>
-      <div class="text-[13px] px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 mt-1.5">
-        <span class="font-semibold mr-1">Your answer:</span>
-        ${escapeHtml(ua)}${getOptionText(item.userAnswer)}
-        ${optImgFor(item.userAnswer)}
+    <article class="result ${item.isCorrect ? 'result--ok' : 'result--bad'}">
+      <div class="result__head">
+        <span class="badge badge--${item.isCorrect ? 'ok' : 'bad'}">${icon(item.isCorrect ? 'check' : 'x')}${escapeHtml(item.isCorrect ? t('item.correct') : t('item.wrong'))}</span>
+        <span class="muted small">${escapeHtml(t('item.q', { id: item.originalId }))}</span>
+      </div>
+      <div class="result__q">${imgs && imgs.s ? imgTag(imgs.s) : escapeHtml(item.question)}</div>
+      <div class="answer">
+        <span class="answer__label">${escapeHtml(t('item.your'))}</span>
+        <span>${ua ? escapeHtml(ua) + getOptionText(ua) : `<span class="muted">${escapeHtml(t('item.none'))}</span>`}</span>
+        ${optImgFor(ua)}
       </div>
       ${!item.isCorrect ? `
-      <div class="text-[13px] px-2.5 py-1.5 rounded-lg bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 mt-1.5">
-        <span class="font-semibold mr-1">Correct answer:</span>
-        ${escapeHtml(ca)}${getOptionText(item.correctAnswer)}
+      <div class="answer answer--right">
+        <span class="answer__label">${escapeHtml(t('item.right'))}</span>
+        <span>${escapeHtml(ca)}${getOptionText(item.correctAnswer)}</span>
         ${optImgFor(item.correctAnswer)}
       </div>` : ''}
-    </div>
+    </article>
   `;
 }
 
@@ -1110,37 +1387,38 @@ function renderResultItem(item) {
 function renderHistory() {
   const h = state.historyList;
   if (h.length === 0) return card(`
-    <h2 class="text-lg font-bold mb-4">History</h2>
-    <div class="text-center py-16 text-slate-400">
-      <div class="text-5xl mb-4">📭</div>
-      <div>No completed exams yet.</div>
-      <div class="text-sm mt-1.5">Finish a quiz to see results here.</div>
+    <h1 class="card__title">${escapeHtml(t('hist.title'))}</h1>
+    <div class="empty">
+      ${icon('inbox', 'empty__icon')}
+      <p class="empty__title">${escapeHtml(t('hist.emptyTitle'))}</p>
+      <p class="muted">${escapeHtml(t('hist.emptyDesc'))}</p>
+      <button type="button" class="btn btn--primary" onclick="setView('upload')">${icon('upload')}${escapeHtml(t('hist.emptyCta'))}</button>
     </div>
   `);
 
   const items = h.slice().reverse().map((item, i) => {
     const idx = h.length - 1 - i;
-    const color = item.pct>=70?'text-emerald-500':item.pct>=50?'text-amber-500':'text-red-500';
     return `
-      <div onclick="reviewHistory(${idx})" class="flex items-center justify-between gap-4 px-5 py-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl mb-2.5 cursor-pointer border-[1.5px] border-transparent hover:border-accent hover:bg-accent/5 transition-colors">
-        <div>
-          <div class="text-sm font-semibold mb-0.5">Questions ${item.range.from}–${item.range.to}</div>
-          <div class="text-xs text-slate-400">${new Date(item.date).toLocaleString()} · ${item.items.length} questions</div>
-        </div>
-        <div class="text-right">
-          <div class="text-lg font-bold ${color}">${item.pct}%</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400">${item.correct}/${item.items.length}</div>
-        </div>
-      </div>
-    `;
+      <li>
+        <button type="button" class="history-item" onclick="reviewHistory(${idx})">
+          <span class="min-0">
+            <span class="history-item__title">${escapeHtml(t('hist.range', { f: item.range.from, t: item.range.to }))}</span>
+            <span class="muted small">${escapeHtml(new Date(item.date).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' }))}, ${escapeHtml(t('hist.count', { n: item.items.length }))}</span>
+          </span>
+          <span class="history-item__score grade--${gradeClass(item.pct)}">
+            <span class="history-item__pct">${item.pct}%</span>
+            <span class="muted small">${item.correct}/${item.items.length}</span>
+          </span>
+        </button>
+      </li>`;
   }).join('');
 
   return card(`
-    <div class="flex items-center justify-between mb-5">
-      <h2 class="text-lg font-bold">History</h2>
-      <button onclick="clearHistory()" class="px-3.5 py-1.5 rounded-lg bg-red-50 dark:bg-red-500/10 border border-red-400 text-red-500 text-xs font-semibold">Clear all</button>
+    <div class="row-between card__headrow">
+      <h1 class="card__title">${escapeHtml(t('hist.title'))}</h1>
+      <button type="button" class="btn btn--danger btn--sm" onclick="clearHistory()">${icon('trash')}${escapeHtml(t('hist.clear'))}</button>
     </div>
-    ${items}
+    <ul class="history">${items}</ul>
   `);
 }
 
@@ -1151,63 +1429,74 @@ function renderReview() {
   const total   = r.items.length;
   const correct = r.items.filter(i => i.isCorrect).length;
   const pct     = Math.round((correct / total) * 100);
-
-  const sortedItems = [...r.items].sort((a, b) => {
-    if (a.isCorrect === b.isCorrect) return 0;
-    return a.isCorrect ? 1 : -1;
-  });
-  const wrongCount = sortedItems.filter(i=>!i.isCorrect).length;
+  const date    = new Date(r.date).toLocaleDateString(locale(), { dateStyle: 'medium' });
 
   const headerCard = card(`
-    <div class="flex items-center justify-between gap-4 mb-5">
-      <div>
-        <h2 class="text-lg font-bold">Review: ${new Date(r.date).toLocaleDateString()}</h2>
-        <div class="text-[13px] text-slate-500 dark:text-slate-400">Range: Q${r.range.from}–${r.range.to} · Score: ${correct}/${total} (${pct}%)</div>
+    <div class="row-between card__headrow">
+      <div class="min-0">
+        <h1 class="card__title">${escapeHtml(t('review.title', { date }))}</h1>
+        <p class="muted small">${escapeHtml(t('review.meta', { f: r.range.from, t: r.range.to, c: correct, n: total, p: pct }))}</p>
       </div>
-      <button onclick="setView('history')" class="shrink-0 px-3.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs font-semibold">← Back</button>
+      <button type="button" class="btn btn--secondary btn--sm" onclick="setView('history')">${icon('left')}${escapeHtml(t('review.back'))}</button>
     </div>
-    <div class="grid grid-cols-3 gap-3.5">
-      <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4 text-center">
-        <div class="text-xl font-bold text-emerald-500">${correct}</div>
-        <div class="text-xs text-slate-500 dark:text-slate-400">Correct</div>
-      </div>
-      <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4 text-center">
-        <div class="text-xl font-bold text-red-500">${total-correct}</div>
-        <div class="text-xs text-slate-500 dark:text-slate-400">Wrong</div>
-      </div>
-      <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4 text-center">
-        <div class="text-xl font-bold ${pct>=70?'text-emerald-500':pct>=50?'text-amber-500':'text-red-500'}">${pct}%</div>
-        <div class="text-xs text-slate-500 dark:text-slate-400">Score</div>
-      </div>
-    </div>
+    ${scoreBlock(correct, total, pct, r.duration ? formatDuration(r.duration) : null)}
   `);
 
-  const itemsHtml = sortedItems.map((item, idx) => {
-    const isFirstCorrect = item.isCorrect && idx === wrongCount;
-    const header = idx === 0 && wrongCount > 0
-      ? `<h3 class="text-red-500 text-sm font-bold mb-3.5 mt-7">❌ Incorrect (${wrongCount})</h3>`
-      : (idx === 0 && wrongCount === 0 ? `<h3 class="text-emerald-500 text-sm font-bold mb-3.5 mt-7">✅ All correct!</h3>` : '');
-    const correctHeader = isFirstCorrect ? `<h3 class="text-emerald-500 text-sm font-bold mb-3.5 mt-7">✅ Correct (${total - wrongCount})</h3>` : '';
-    return header + correctHeader + renderResultItem(item);
-  }).join('');
-
-  return headerCard + itemsHtml;
+  return headerCard + `<div class="results">${resultList(r.items)}</div>`;
 }
 
 /* ════════════════════════════════════════════════════════════════════════
    ACTIONS
    ════════════════════════════════════════════════════════════════════════ */
-function setView(v) { state.view = v; render(); }
+function setView(v) {
+  const changed = state.view !== v;
+  state.view = v;
+  render();
+  if (changed) window.scrollTo(0, 0);
+}
+
+function changeLang(l) {
+  setLang(l);
+  render();
+}
+
+/* Language menu: the whole pill opens it; arrows move, Esc / outside tap closes. */
+function langMenuOpen() { const m = document.getElementById('lang-menu'); return !!(m && !m.hidden); }
+function toggleLangMenu(force) {
+  const m = document.getElementById('lang-menu'), b = document.getElementById('lang-btn');
+  if (!m || !b) return;
+  const open = force !== undefined ? force : m.hidden;
+  m.hidden = !open;
+  b.setAttribute('aria-expanded', String(open));
+  if (open) (m.querySelector('[aria-checked="true"]') || m.querySelector('button')).focus();
+}
+function pickLang(l) {
+  toggleLangMenu(false);
+  if (l !== LANG) changeLang(l);
+  const b = document.getElementById('lang-btn'); if (b) b.focus();
+}
+document.addEventListener('click', e => {
+  if (langMenuOpen() && !e.target.closest('#lang')) toggleLangMenu(false);
+});
+document.addEventListener('keydown', e => {
+  if (!langMenuOpen()) return;
+  const items = [...document.querySelectorAll('#lang-menu .lang__item')];
+  const i = items.indexOf(document.activeElement);
+  if (e.key === 'Escape') { e.preventDefault(); toggleLangMenu(false); document.getElementById('lang-btn').focus(); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+  else if (e.key === 'ArrowUp')   { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  else if (e.key === 'Tab') toggleLangMenu(false);
+}, true);
 
 function toggleTheme() {
   state.theme = state.theme === 'dark' ? 'light' : 'dark';
-  localStorage.setItem('examprep_theme', state.theme);
+  prefSet('examprep_theme', state.theme);
   render();
 }
 
 function toggleForceImages(v) {
   state.forceImages = !!v;
-  localStorage.setItem('examprep_force_images', v ? '1' : '0');
+  prefSet('examprep_force_images', v ? '1' : '0');
 }
 
 function toggleSkippedLog() {
@@ -1221,25 +1510,43 @@ function attachEventListeners() {
 
   const dz = document.getElementById('drop-zone');
   if (dz) {
-    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('border-accent','bg-accent/5'); });
-    dz.addEventListener('dragleave', () => dz.classList.remove('border-accent','bg-accent/5'));
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('is-over'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('is-over'));
     dz.addEventListener('drop', e => {
       e.preventDefault();
-      dz.classList.remove('border-accent','bg-accent/5');
+      dz.classList.remove('is-over');
       if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
     });
   }
 }
 
+// Keyboard shortcuts during a quiz: ← → to move, A–E or 1–5 to answer.
+document.addEventListener('keydown', e => {
+  if (state.view !== 'quiz' || state.loading) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = (e.target && e.target.tagName) || '';
+  if (/INPUT|TEXTAREA|SELECT/.test(tag) || document.querySelector('.zoom, .dialog') || langMenuOpen()) return;
+  const q = state.quizQuestions[state.currentIdx];
+  if (!q) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); navigate(1); return; }
+  if (e.key === 'ArrowLeft')  { e.preventDefault(); navigate(-1); return; }
+  const k = e.key.toUpperCase();
+  let letter = null;
+  if (/^[A-H]$/.test(k)) letter = k;
+  else if (/^[1-8]$/.test(k)) letter = String.fromCharCode(64 + Number(k));
+  if (letter && q.options.some(o => o.letter === letter)) { e.preventDefault(); selectAnswer(letter); }
+});
+
 async function handleFile(file) {
-  if (!file || file.type !== 'application/pdf') {
-    toast('Please upload a PDF file.', 'error'); return;
+  const isPdf = file && (file.type === 'application/pdf' || /\.pdf$/i.test(file.name || ''));
+  if (!isPdf) {
+    toast(t('err.notPdf'), 'error'); return;
   }
   if (!window.pdfjsLib) {
-    toast('PDF library not loaded yet. Please wait.', 'error'); return;
+    toast(t('err.pdfLib'), 'error'); return;
   }
   state.loading = true;
-  state.loadingText = 'Parsing PDF…';
+  state.loadingText = t('loading.reading');
   state.parseError = null;
   render();
 
@@ -1247,11 +1554,11 @@ async function handleFile(file) {
     const qs = await parsePDF(file, { forceImages: state.forceImages }, (d, n, what) => {
       const el = document.getElementById('loading-text');
       if (el) el.textContent = what === 'Checking'
-        ? `Checking questions for equations… ${d} / ${n}`
-        : `Capturing equations as pictures… ${d} / ${n}`;
+        ? t('loading.checking', { d, n })
+        : t('loading.capturing', { d, n });
     });
     if (qs.length === 0) {
-      state.parseError = 'No valid questions detected. Make sure each question is followed by at least 2 options starting with • or √.';
+      state.parseError = t('err.noQuestions');
       state.loading = false; render(); return;
     }
     state.questions       = qs;
@@ -1262,56 +1569,51 @@ async function handleFile(file) {
     state.discardedCount   = qs.discardedCount || 0;
     state.discardedItems   = qs.discardedItems || [];
     state.showSkippedLog   = false;
-    state.loading           = false;
+    state.loading          = false;
+    state.view             = 'upload';
     toast(
       state.discardedCount > 0
-        ? `Parsed ${qs.length} questions (skipped ${state.discardedCount} non-question blocks)`
-        : `Parsed ${qs.length} questions!`,
+        ? t('ok.parsedSkipped', { n: qs.length, s: state.discardedCount })
+        : t('ok.parsed', { n: qs.length }),
       'success'
     );
     render();
+    window.scrollTo(0, 0);
   } catch (e) {
-    state.parseError = 'Failed to parse PDF: ' + e.message;
+    state.parseError = t('err.parse', { m: e.message });
     state.loading = false;
     render();
   }
 }
-// changs for arranging question count
+
 function updateRange() {
   const f = parseInt(document.getElementById('range-from')?.value);
-  const t = parseInt(document.getElementById('range-to')?.value);
+  const tt = parseInt(document.getElementById('range-to')?.value);
   const quizCount = parseInt(document.getElementById('quiz-count')?.value || 50);
 
-  const cnt = t - f + 1;
+  const cnt = tt - f + 1;
 
   const valid =
     Number.isInteger(quizCount) &&
     quizCount >= 1 &&
     quizCount <= state.questions.length &&
     Number.isInteger(f) &&
-    Number.isInteger(t) &&
+    Number.isInteger(tt) &&
     f >= 1 &&
-    t <= state.questions.length &&
-    f <= t &&
+    tt <= state.questions.length &&
+    f <= tt &&
     cnt >= quizCount;
 
-  state.quizRange = { from: f, to: t };
+  state.quizRange = { from: f, to: tt };
 
   const s = document.getElementById('range-status');
-
   if (s) {
-    if (!Number.isInteger(f) || !Number.isInteger(t)) {
+    if (!Number.isInteger(f) || !Number.isInteger(tt)) {
       s.innerHTML = '';
-    } else if (t > state.questions.length) {
-      s.innerHTML = `
-        <div class="px-4 py-3 bg-amber-50 dark:bg-amber-500/10 border border-amber-400 rounded-xl text-sm text-amber-700 dark:text-amber-400">
-           Maximum question number is ${state.questions.length}.
-        </div>`;
-    } else if (f > t) {
-      s.innerHTML = `
-        <div class="px-4 py-3 bg-amber-50 dark:bg-amber-500/10 border border-amber-400 rounded-xl text-sm text-amber-700 dark:text-amber-400">
-          "From question" cannot be greater than "To question".
-        </div>`;
+    } else if (tt > state.questions.length) {
+      s.innerHTML = notice('warn', escapeHtml(t('range.max', { n: state.questions.length })));
+    } else if (f > tt) {
+      s.innerHTML = notice('warn', escapeHtml(t('range.order')));
     } else {
       s.innerHTML = rangeStatusHtml(cnt, quizCount);
     }
@@ -1322,66 +1624,37 @@ function updateRange() {
 }
 
 function startQuiz() {
-  const fromInput = document.getElementById('range-from');
-  const toInput = document.getElementById('range-to');
-  const countInput = document.getElementById('quiz-count');
+  const from = Number(document.getElementById('range-from')?.value);
+  const to = Number(document.getElementById('range-to')?.value);
+  const quizCount = Number(document.getElementById('quiz-count')?.value);
 
-  const from = Number(fromInput?.value);
-  const to = Number(toInput?.value);
-  const quizCount = Number(countInput?.value);
-
-  // Validate user inputs.
-  if (
-    !Number.isInteger(quizCount) ||
-    quizCount < 1 ||
-    quizCount > state.questions.length
-  ) {
-    toast('Enter a valid number of questions.', 'error');
+  if (!Number.isInteger(quizCount) || quizCount < 1 || quizCount > state.questions.length) {
+    toast(t('err.count'), 'error');
     return;
   }
-
-  if (
-    !Number.isInteger(from) ||
-    !Number.isInteger(to) ||
-    from < 1 ||
-    to > state.questions.length ||
-    from > to
-  ) {
-    toast('Select a valid question range.', 'error');
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 1 || to > state.questions.length || from > to) {
+    toast(t('err.range'), 'error');
     return;
   }
-
   const rangeSize = to - from + 1;
-
-  // Rule 1: Selected range must contain enough questions.
   if (rangeSize < quizCount) {
-    toast(`Select a range of at least ${quizCount} questions.`, 'error');
+    toast(t('err.rangeSmall', { q: quizCount }), 'error');
     return;
   }
-
-  // Filter the full question bank to the chosen range.
   const pool = state.questions.filter(q => q.id >= from && q.id <= to);
-
-  // Rule 2: Check how many questions actually exist in the selected range.
   if (pool.length < quizCount) {
-    toast(
-      `Only ${pool.length} questions found in that range. Need at least ${quizCount}.`,
-      'error'
-    );
+    toast(t('err.poolSmall', { p: pool.length, q: quizCount }), 'error');
     return;
   }
 
-  // Rule 3: Shuffle the pool and select the requested number of questions.
   state.quizQuestions = shuffle(pool).slice(0, quizCount);
-
   state.currentIdx  = 0;
   state.userAnswers = {};
   state.revealedAnswers = {};
   state.startTime   = Date.now();
 
   clearDraft();
-  state.view = 'quiz';
-  render();
+  setView('quiz');
 }
 
 function navigate(dir) {
@@ -1394,6 +1667,8 @@ function navigate(dir) {
   state.currentIdx = next;
   persistDraft();
   render();
+  const c = document.querySelector('.quiz');
+  if (c && c.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
 }
 
 function selectAnswer(letter) {
@@ -1414,11 +1689,48 @@ function persistDraft() {
   });
 }
 
-function confirmFinish() {
+// In-page confirmation dialog (native confirm() is ugly on phones and blocked in some frames).
+function askConfirm(message, okLabel, danger) {
+  return new Promise(resolve => {
+    const prev = document.activeElement;
+    const wrap = document.createElement('div');
+    wrap.className = 'dialog';
+    wrap.innerHTML = `
+      <div class="dialog__box" role="alertdialog" aria-modal="true" aria-labelledby="dlg-msg">
+        <p id="dlg-msg" class="dialog__msg"></p>
+        <div class="dialog__actions">
+          <button type="button" class="btn btn--secondary" data-v="0"></button>
+          <button type="button" class="btn ${danger ? 'btn--danger-solid' : 'btn--primary'}" data-v="1"></button>
+        </div>
+      </div>`;
+    wrap.querySelector('.dialog__msg').textContent = message;
+    const [no, yes] = wrap.querySelectorAll('button');
+    no.textContent = t('ui.cancel');
+    yes.textContent = okLabel;
+    const close = v => {
+      document.removeEventListener('keydown', onKey, true);
+      wrap.remove();
+      if (prev && prev.focus) prev.focus();
+      resolve(v);
+    };
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(false); }
+      if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === yes ? no : yes).focus(); }
+    }
+    no.onclick = () => close(false);
+    yes.onclick = () => close(true);
+    wrap.addEventListener('click', e => { if (e.target === wrap) close(false); });
+    document.addEventListener('keydown', onKey, true);
+    document.body.appendChild(wrap);
+    yes.focus();
+  });
+}
+
+async function confirmFinish() {
   const answered = Object.keys(state.userAnswers).length;
   const total = state.quizQuestions.length;
   if (answered < total) {
-    if (!confirm(`You have ${total - answered} unanswered question(s). Finish anyway?`)) return;
+    if (!(await askConfirm(t('confirm.unanswered', { n: total - answered }), t('quiz.finishExam')))) return;
   }
   finishExam();
 }
@@ -1440,9 +1752,8 @@ function finishExam() {
   state.historyList = h;
   state.reviewData = review;
   clearDraft();
-  state.view = 'results';
-  render();
-  toast('Exam saved to history!', 'success');
+  setView('results');
+  toast(t('ok.saved'), 'success');
 }
 
 function buildReviewData() {
@@ -1453,11 +1764,9 @@ function buildReviewData() {
   const items = state.quizQuestions.map((q, i) => {
     const ua = state.userAnswers[i] || '';
     const ca = q.answer || '';
-
     const isCorrect =
       ua.trim().toLowerCase() === ca.trim().toLowerCase() &&
       ua.trim() !== '';
-
     return {
       originalId: q.id,
       question: q.question,
@@ -1470,53 +1779,53 @@ function buildReviewData() {
     };
   });
 
-  return {
-    items,
-    duration,
-    date: Date.now(),
-    range: state.quizRange
-  };
+  return { items, duration, date: Date.now(), range: state.quizRange };
 }
 
 function reviewHistory(idx) {
   const item = state.historyList[idx];
   if (!item) return;
   state.reviewData = { items: item.items, date: item.date, range: item.range, duration: item.duration };
-  state.view = 'review';
-  render();
+  setView('review');
 }
 
-function clearHistory() {
-  if (!confirm('Clear all history? This cannot be undone.')) return;
+async function clearHistory() {
+  if (!(await askConfirm(t('confirm.clear'), t('hist.clear'), true))) return;
   saveHistory([]);
   state.historyList = [];
   render();
-  toast('History cleared.', 'info');
+  toast(t('ok.cleared'), 'info');
 }
 
 function resumeDraft() {
   const d = getDraft();
   if (!d) return;
-  Object.assign(state, d, { view: 'quiz' });
-  render();
+  Object.assign(state, d);
+  setView('quiz');
 }
 
-function discardDraft() {
-  if (!confirm('Discard saved progress?')) return;
+async function discardDraft() {
+  if (!(await askConfirm(t('confirm.discard'), t('draft.discard'), true))) return;
   clearDraft();
   render();
-  toast('Draft discarded.', 'info');
+  toast(t('ok.discarded'), 'info');
 }
 
 /* ════════════════════════════════════════════════════════════════════════
    BOOT
    ════════════════════════════════════════════════════════════════════════ */
 render();
+// Links like /#report (from the contact page) arrive before the app has drawn the section.
+if (location.hash === '#report' && state.view === 'upload') {
+  requestAnimationFrame(() => { const r = document.getElementById('report'); if (r) r.scrollIntoView(); });
+}
 
 // ── Auto-update check ─────────────────────────────────────────────────────
-// GitHub Pages (and browsers) keep serving an old cached copy of this page.
-// On load we ask the server for the page again, bypassing the cache, and
-// compare the version number. If it is newer, a banner offers a one-click update.
+// Browsers and GitHub Pages keep serving an old cached copy of the site.
+// The version lives in ONE place: the inline <script> in index.html
+// (`const APP_VERSION = '…'`), which also stamps ?v= on styles/scripts.
+// Here we fetch index.html again (bypassing the cache), read its
+// APP_VERSION and offer a one-click update if it is newer.
 let _lastUpdateCheck = 0;
 async function checkForUpdate() {
   if (!/^https?:/.test(location.protocol)) return;          // not when opened as a local file
@@ -1537,17 +1846,22 @@ async function checkForUpdate() {
     if (!isNewer || document.getElementById('update-banner')) return;
     const bar = document.createElement('div');
     bar.id = 'update-banner';
-    bar.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9998;max-width:92vw;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:#6c8ef5;color:#fff;font:600 14px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)';
-    bar.innerHTML = '<span>New version v' + m[1] + ' is available</span>';
+    bar.className = 'update-banner';
+    bar.setAttribute('role', 'status');
+    const txt = document.createElement('span');
+    txt.textContent = t('update.text', { v: m[1] });
     const btn = document.createElement('button');
-    btn.textContent = 'Update now';
-    btn.style.cssText = 'background:#fff;color:#3b55c4;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer';
+    btn.type = 'button';
+    btn.className = 'btn btn--primary btn--sm';
+    btn.textContent = t('update.btn');
     btn.onclick = () => { location.replace(location.origin + location.pathname + '?v=' + encodeURIComponent(m[1]) + '&t=' + Date.now()); };
     const x = document.createElement('button');
-    x.textContent = '✕';
-    x.style.cssText = 'background:transparent;color:#fff;border:0;font-size:15px;cursor:pointer';
+    x.type = 'button';
+    x.className = 'icon-btn icon-btn--sm';
+    x.setAttribute('aria-label', t('ui.close'));
+    x.innerHTML = icon('x');
     x.onclick = () => bar.remove();
-    bar.append(btn, x);
+    bar.append(txt, btn, x);
     document.body.appendChild(bar);
   } catch (e) { /* offline or blocked: ignore */ }
 }
