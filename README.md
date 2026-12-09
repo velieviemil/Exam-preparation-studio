@@ -1,7 +1,7 @@
 # ExamPrep Studio
 
 Turn a university test-bank PDF (• wrong option, √ correct option) into a practice exam, right in the browser.
-Live: https://velieviemil.github.io/Exam-preparation-studio/
+Live: https://exampreparationstudio.online/
 
 **Bring your own PDF.** The site never hosts test banks. A file you open is read inside your browser and never uploaded. Quizzes, drafts and history stay on your device (localStorage + IndexedDB).
 
