@@ -35,7 +35,7 @@ const STRINGS = {
     'ui.cancel': 'Ləğv et',
 
     'hero.title': 'Test PDF-ini sınaq imtahanına çevir',
-    'hero.lead': '• / √ formatında olan test bazanı yüklə. ExamPrep seçdiyin aralıqdan təsadüfi suallar götürür, cavablarını yoxlayır və əvvəlcə səhvlərini göstərir.',
+    'hero.lead': 'Universitet tələbələri üçün pulsuz imtahan hazırlığı. • / √ formatında olan test bazanı yüklə. ExamPrep seçdiyin aralıqdan təsadüfi suallar götürür, cavablarını yoxlayır və əvvəlcə səhvlərini göstərir.',
     'hero.cta': 'PDF seç',
     'hero.note': 'PDF faylın cihazından çıxmır. Heç nə serverə yüklənmir.',
     'drop.title': 'PDF-i bura sürüşdür və ya seç',
@@ -220,7 +220,7 @@ const STRINGS = {
     'ui.cancel': 'Отмена',
 
     'hero.title': 'Превратите тестовый PDF в пробный экзамен',
-    'hero.lead': 'Загрузите тестовую базу в формате • / √. ExamPrep выберет случайные вопросы из заданного диапазона, проверит ответы и сначала покажет ошибки.',
+    'hero.lead': 'Бесплатная подготовка к университетским экзаменам. Загрузите тестовую базу в формате • / √. ExamPrep выберет случайные вопросы из заданного диапазона, проверит ответы и сначала покажет ошибки.',
     'hero.cta': 'Выбрать PDF',
     'hero.note': 'PDF не покидает ваше устройство. Ничего не загружается на сервер.',
     'drop.title': 'Перетащите PDF сюда или выберите файл',
@@ -405,7 +405,7 @@ const STRINGS = {
     'ui.cancel': 'Cancel',
 
     'hero.title': 'Turn your test PDF into a practice exam',
-    'hero.lead': 'Upload a test bank in the • / √ format. ExamPrep picks random questions from the range you choose, checks your answers and shows your mistakes first.',
+    'hero.lead': 'Free exam prep for university students. Upload a test bank in the • / √ format. ExamPrep picks random questions from the range you choose, checks your answers and shows your mistakes first.',
     'hero.cta': 'Choose PDF',
     'hero.note': 'Your PDF never leaves this device. Nothing is uploaded to a server.',
     'drop.title': 'Drop your PDF here or choose a file',
