@@ -729,7 +729,7 @@ const GITHUB_URL = 'https://github.com/velieviemil/Exam-preparation-studio';
 // they email you in WEB3FORMS_KEY: it is public by design, safe to keep in this file.
 // While WEB3FORMS_KEY is empty, the older FormSubmit service is used instead.
 const REPORT_EMAIL = 'veliyevv924@gmail.com';
-const WEB3FORMS_KEY = '';
+const WEB3FORMS_KEY = 'ac1796d7-6368-414f-87d3-acc6cab75fe5';
 const REPORT_ENDPOINT = WEB3FORMS_KEY
   ? 'https://api.web3forms.com/submit'
   : 'https://formsubmit.co/ajax/' + REPORT_EMAIL;
