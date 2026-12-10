@@ -745,7 +745,7 @@ const GUIDES = {
     { path: 'ru/rukovodstva/format-pdf-i-problemy/', title: 'Формат PDF: частые проблемы', text: 'Что делать, если не находится √, формулы пустые или вопрос пропущен.' },
   ] },
   en: { index: 'en/guides/', items: [
-    { path: 'en/guides/how-to-prepare-for-a-test-exam/', title: 'How to prepare for a test exam', text: 'A simple plan: split the test bank into ranges, practise 50 questions a day and review your mistakes the right way.' },
+    { path: 'en/guides/how-to-prepare-for-a-test-exam/', title: 'How to prepare for a university exam', text: 'A simple plan: split the test bank into ranges, practise 50 questions a day and review your mistakes the right way.' },
     { path: 'en/guides/turn-a-test-bank-pdf-into-a-quiz/', title: 'How to turn a test bank PDF into a quiz', text: 'Step-by-step instructions from opening the PDF to reviewing your results, on phone and computer.' },
     { path: 'en/guides/pdf-format-and-common-problems/', title: 'PDF format: common problems', text: 'What to do if the √ isn\'t found, formulas look empty or a question was skipped.' },
   ] },

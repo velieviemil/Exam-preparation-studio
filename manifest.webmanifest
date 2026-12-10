@@ -1,7 +1,7 @@
 {
   "name": "ExamPrep Studio",
   "short_name": "ExamPrep",
-  "description": "Turn your test PDF into a practice exam. Your PDF never leaves your device.",
+  "description": "Free exam prep: turn your test PDF into a practice exam. Your PDF never leaves your device.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
