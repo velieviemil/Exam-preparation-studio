@@ -724,12 +724,15 @@ if (draft && draft.quizQuestions && draft.quizQuestions.length > 0) {
    ════════════════════════════════════════════════════════════════════════ */
 const GITHUB_URL = 'https://github.com/velieviemil/Exam-preparation-studio';
 
-// Problem reports are forwarded to this inbox by FormSubmit (formsubmit.co, free, no account).
-// The very first report triggers a one-time "Activate" email to this address; click it once.
-// After activating, FormSubmit gives you a random alias: put it in place of the address in
-// REPORT_ENDPOINT so the address isn't visible in the page source.
+// Problem reports are emailed to REPORT_EMAIL.
+// Preferred: Web3Forms (web3forms.com, free, 250 reports/month). Put the access key
+// they email you in WEB3FORMS_KEY: it is public by design, safe to keep in this file.
+// While WEB3FORMS_KEY is empty, the older FormSubmit service is used instead.
 const REPORT_EMAIL = 'veliyevv924@gmail.com';
-const REPORT_ENDPOINT = 'https://formsubmit.co/ajax/' + REPORT_EMAIL;
+const WEB3FORMS_KEY = '';
+const REPORT_ENDPOINT = WEB3FORMS_KEY
+  ? 'https://api.web3forms.com/submit'
+  : 'https://formsubmit.co/ajax/' + REPORT_EMAIL;
 let report = { email: '', msg: '', status: 'idle', error: '' };   // idle | sending | sent | failed
 
 // Guide pages (static) built by tools/build-pages.mjs from _pages/. One list per language.
@@ -1039,9 +1042,9 @@ async function sendReport(e) {
       signal: ctrl.signal,
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
-        _subject: 'ExamPrep Studio: problem report',
-        _replyto: email,
-        _template: 'table',
+        ...(WEB3FORMS_KEY
+          ? { access_key: WEB3FORMS_KEY, subject: 'ExamPrep Studio: problem report', from_name: 'ExamPrep Studio', replyto: email }
+          : { _subject: 'ExamPrep Studio: problem report', _replyto: email, _template: 'table' }),
         email,
         message: msg,
         version: APP_VERSION,
