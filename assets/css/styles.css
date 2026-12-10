@@ -552,6 +552,7 @@ body[data-view="quiz"] .page { padding-bottom: var(--s5); }
 .report #report-status:empty { display: none; }
 .report #report-status .notice { margin-top: 0; }
 .report__send { width: 100%; }
+.report__mail { margin-top: var(--s3); }
 .report__again { justify-self: start; }
 .spinner--sm { width: 16px; height: 16px; border-width: 2px; }
 

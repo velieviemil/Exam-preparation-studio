@@ -989,7 +989,7 @@ function renderReport() {
             placeholder="${escapeHtml(t('report.msgPh'))}" oninput="reportInput('msg', this.value)">${escapeHtml(report.msg)}</textarea>
         </div>
         <input type="text" name="_honey" id="report-honey" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <div id="report-status" aria-live="polite">${report.error ? notice('error', escapeHtml(report.error)) : ''}</div>
+        <div id="report-status" aria-live="polite">${report.error ? notice('error', escapeHtml(report.error)) : ''}${report.status === 'failed' && report.mailto ? `<a class="btn btn--secondary report__mail" href="${escapeHtml(report.mailto)}">${escapeHtml(t('report.mailBtn'))}</a>` : ''}</div>
         <p class="muted small">${escapeHtml(t('report.privacy'))}</p>
         <button type="submit" class="btn btn--primary report__send" ${sending ? 'disabled' : ''}>
           ${sending ? `<span class="spinner spinner--sm" aria-hidden="true"></span>${escapeHtml(t('report.sending'))}` : escapeHtml(t('report.send'))}
@@ -1029,10 +1029,14 @@ async function sendReport(e) {
   // Bots fill the hidden field; pretend it worked and send nothing.
   if (document.getElementById('report-honey')?.value) { report = { ...report, msg: '', status: 'sent', error: '' }; rerenderReport(); return; }
 
-  report.status = 'sending'; report.error = ''; rerenderReport();
+  report.status = 'sending'; report.error = ''; report.mailto = ''; rerenderReport();
   try {
+    // Never wait forever: give up after 20 s and offer the email app instead.
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 20000);
     const res = await fetch(REPORT_ENDPOINT, {
       method: 'POST',
+      signal: ctrl.signal,
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
         _subject: 'ExamPrep Studio: problem report',
@@ -1047,6 +1051,7 @@ async function sendReport(e) {
         screen: `${window.innerWidth}×${window.innerHeight}`,
       }),
     });
+    clearTimeout(timer);
     const data = await res.json().catch(() => ({}));
     if (!res.ok || String(data.success) !== 'true') throw new Error(data.message || res.status);
     report = { email, msg: '', status: 'sent', error: '' };
@@ -1054,6 +1059,9 @@ async function sendReport(e) {
     console.warn('Report failed', err);
     report.status = 'failed';
     report.error = t('report.failed', { email: REPORT_EMAIL });
+    report.mailto = 'mailto:' + REPORT_EMAIL
+      + '?subject=' + encodeURIComponent('ExamPrep Studio: problem report')
+      + '&body=' + encodeURIComponent(`${msg}\n\n—\nFrom: ${email}\nVersion: ${APP_VERSION}\nLanguage: ${LANG}\nBrowser: ${navigator.userAgent}`);
   }
   rerenderReport();
 }
