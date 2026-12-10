@@ -38,7 +38,7 @@ try { var th = localStorage.getItem('examprep_theme');
 <link rel="apple-touch-icon" href="../icon/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="preload" href="../assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/styles.css?v=1.5">
+<link rel="stylesheet" href="../assets/css/styles.css?v=1.6">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8544355391343388" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -104,7 +104,7 @@ try { var th = localStorage.getItem('examprep_theme');
     <div class="doc__body">
 <h2>Qısaca</h2>
 <ul>
-  <li>Açdığın PDF faylı <strong>heç vaxt serverə yüklənmir</strong>. O, yalnız sənin brauzerində, sənin cihazında oxunur. Biz faylını görmürük.</li>
+  <li>Açdığın fayl (PDF, Word, Excel, CSV və ya mətn) və yapışdırdığın suallar <strong>heç vaxt serverə yüklənmir</strong>. O, yalnız sənin brauzerində, sənin cihazında oxunur. Biz faylını görmürük.</li>
   <li>Sınaq tarixçən, yarımçıq imtahanların və ayarların yalnız bu cihazda, brauzerin yaddaşında saxlanılır.</li>
   <li>Saytda hesab, qeydiyyat və ya giriş yoxdur.</li>
   <li>Problem bildirsən, yazdığın e-poçt ünvanı və mesaj bizə e-poçtla çatdırılır.</li>
@@ -114,8 +114,8 @@ try { var th = localStorage.getItem('examprep_theme');
 <h2>Bu sayt kimindir</h2>
 <p>ExamPrep Studio (<a href="https://exampreparationstudio.online/">exampreparationstudio.online</a>) Azərbaycanda tələbələrin hazırladığı pulsuz təhsil alətidir. Məxfiliklə bağlı istənilən sual üçün bizə yaz: <a href="mailto:veliyevv924@gmail.com">veliyevv924@gmail.com</a>.</p>
 
-<h2>PDF faylların</h2>
-<p>Test bazasını açanda fayl brauzerin içində Mozilla-nın açıq mənbəli PDF.js kitabxanası ilə oxunur. Suallar, variantlar və düstur şəkilləri sənin cihazında çıxarılır. Fayl, onun mətni və ya şəkilləri bizə və ya başqa bir serverə göndərilmir. ExamPrep Studio heç bir universitet test bazasını saxlamır və paylamır.</p>
+<h2>Faylların</h2>
+<p>Fayl açanda və ya sualları yapışdıranda onlar brauzerin içində oxunur: PDF-lər Mozilla-nın açıq mənbəli PDF.js kitabxanası ilə, Word və Excel faylları açıq mənbəli JSZip kitabxanası ilə. Suallar, variantlar və düstur şəkilləri sənin cihazında çıxarılır. Fayl, onun mətni və ya şəkilləri bizə və ya başqa bir serverə göndərilmir. ExamPrep Studio heç bir imtahanı və ya test bazasını saxlamır və paylamır.</p>
 
 <h2>Cihazında saxlanılan məlumatlar</h2>
 <p>Saytın işləməsi üçün brauzerin yerli yaddaşından (localStorage və IndexedDB) istifadə edirik. Orada bunlar saxlanılır:</p>
@@ -128,7 +128,7 @@ try { var th = localStorage.getItem('examprep_theme');
 <p>Bu məlumatlar bizə göndərilmir və başqa cihazlarda görünmür. Onları istənilən vaxt silə bilərsən: tarixçəni “Tarixçə → Hamısını sil” düyməsi ilə, qalanını isə brauzerin ayarlarında bu saytın məlumatlarını silməklə.</p>
 
 <h2>Problem bildirişləri</h2>
-<p>Ana səhifədəki “Problem bildir” formasını göndərsən, bunlar bizə çatır: e-poçt ünvanın, mesajın, saytın versiyası, seçdiyin dil, brauzerinin adı və ekran ölçüsü. PDF faylın göndərilmir.</p>
+<p>Ana səhifədəki “Problem bildir” formasını göndərsən, bunlar bizə çatır: e-poçt ünvanın, mesajın, saytın versiyası, seçdiyin dil, brauzerinin adı və ekran ölçüsü. Faylın göndərilmir.</p>
 <p>Forma <a href="https://formsubmit.co/" rel="noopener">FormSubmit</a> xidməti vasitəsilə işləyir: o, mesajı bizim e-poçt ünvanımıza yönləndirir. Bu məlumatlardan yalnız sənə cavab vermək və problemi düzəltmək üçün istifadə edirik. Onları satmırıq və reklam üçün istifadə etmirik. Mesajın silinməsini istəsən, bizə yaz.</p>
 
 <h2>Reklam və kukilər (Google AdSense)</h2>
@@ -143,8 +143,8 @@ try { var th = localStorage.getItem('examprep_theme');
 
 <h2>Digər xidmətlər</h2>
 <ul>
-  <li><strong>GitHub Pages</strong> saytı yayımlayır. Hər hosting kimi, o da texniki jurnallarda IP ünvanını və brauzer məlumatını qısa müddət saxlaya bilər.</li>
-  <li><strong>cdnjs (Cloudflare)</strong> PDF oxuyucu kitabxananı (PDF.js) yükləmək üçün istifadə olunur. Bu zaman Cloudflare IP ünvanını görür.</li>
+  <li><strong>Cloudflare</strong> saytı yayımlayır. Hər hosting kimi, o da texniki jurnallarda IP ünvanını və brauzer məlumatını qısa müddət saxlaya bilər.</li>
+  <li><strong>cdnjs (Cloudflare)</strong> PDF oxuyucunu (PDF.js) və Word/Excel oxuyucunu (JSZip) yükləmək üçün istifadə olunur. Bu zaman Cloudflare IP ünvanını görür.</li>
   <li>Şriftlər saytın özündə saxlanılır, onlar üçün üçüncü tərəfə sorğu göndərilmir.</li>
 </ul>
 
@@ -171,7 +171,7 @@ try { var th = localStorage.getItem('examprep_theme');
       <a href="../istifade-sertleri/">İstifadə şərtləri</a>
       <a href="../elaqe/">Əlaqə</a>
     </nav>
-    <p>ExamPrep Studio heç bir universitet test bazasını saxlamır. PDF faylın yalnız sənin cihazında oxunur. · v1.5</p>
+    <p>ExamPrep Studio heç bir universitet test bazasını saxlamır. PDF faylın yalnız sənin cihazında oxunur. · v1.6</p>
   </div>
 </footer>
 
@@ -189,6 +189,6 @@ document.getElementById('theme-btn').addEventListener('click', function () {
   try { localStorage.setItem('examprep_theme', dark ? 'dark' : 'light'); } catch (e) {}
 });
 </script>
-<script src="../ads.js?v=1.5" defer></script>
+<script src="../ads.js?v=1.6" defer></script>
 </body>
 </html>

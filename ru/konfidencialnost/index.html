@@ -38,7 +38,7 @@ try { var th = localStorage.getItem('examprep_theme');
 <link rel="apple-touch-icon" href="../../icon/apple-touch-icon.png">
 <link rel="manifest" href="../../manifest.webmanifest">
 <link rel="preload" href="../../assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../assets/css/styles.css?v=1.5">
+<link rel="stylesheet" href="../../assets/css/styles.css?v=1.6">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8544355391343388" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -104,7 +104,7 @@ try { var th = localStorage.getItem('examprep_theme');
     <div class="doc__body">
 <h2>Коротко</h2>
 <ul>
-  <li>Открытый вами PDF <strong>никогда не загружается на сервер</strong>. Он читается только в вашем браузере, на вашем устройстве. Мы не видим ваш файл.</li>
+  <li>Открытый вами файл (PDF, Word, Excel, CSV или текст) и вставленные вопросы <strong>никогда не загружаются на сервер</strong>. Он читается только в вашем браузере, на вашем устройстве. Мы не видим ваш файл.</li>
   <li>История тестов, незавершённые экзамены и настройки хранятся только на этом устройстве, в памяти браузера.</li>
   <li>На сайте нет аккаунтов, регистрации и входа.</li>
   <li>Если вы сообщаете о проблеме, ваш e-mail и сообщение приходят нам на почту.</li>
@@ -114,8 +114,8 @@ try { var th = localStorage.getItem('examprep_theme');
 <h2>Кому принадлежит сайт</h2>
 <p>ExamPrep Studio (<a href="https://exampreparationstudio.online/">exampreparationstudio.online</a>) — бесплатный учебный инструмент, созданный студентами в Азербайджане. По любым вопросам о конфиденциальности пишите нам: <a href="mailto:veliyevv924@gmail.com">veliyevv924@gmail.com</a>.</p>
 
-<h2>Ваши PDF-файлы</h2>
-<p>Когда вы открываете тестовую базу, файл читается прямо в браузере с помощью открытой библиотеки PDF.js от Mozilla. Вопросы, варианты и картинки формул извлекаются на вашем устройстве. Сам файл, его текст и изображения не отправляются ни нам, ни на какой-либо другой сервер. ExamPrep Studio не хранит и не распространяет тестовые базы университетов.</p>
+<h2>Ваши файлы</h2>
+<p>Когда вы открываете файл или вставляете вопросы, они читаются прямо в браузере: PDF — с помощью открытой библиотеки PDF.js от Mozilla, Word и Excel — с помощью открытой библиотеки JSZip. Вопросы, варианты и картинки формул извлекаются на вашем устройстве. Сам файл, его текст и изображения не отправляются ни нам, ни на какой-либо другой сервер. ExamPrep Studio не хранит и не распространяет экзамены и тестовые базы.</p>
 
 <h2>Данные на вашем устройстве</h2>
 <p>Для работы сайта мы используем локальное хранилище браузера (localStorage и IndexedDB). Там хранятся:</p>
@@ -128,7 +128,7 @@ try { var th = localStorage.getItem('examprep_theme');
 <p>Эти данные не отправляются нам и не видны на других устройствах. Удалить их можно в любой момент: историю — кнопкой «История → Очистить всё», остальное — удалив данные этого сайта в настройках браузера.</p>
 
 <h2>Сообщения о проблемах</h2>
-<p>Если вы отправляете форму «Сообщить о проблеме» на главной странице, к нам приходят: ваш e-mail, сообщение, версия сайта, выбранный язык, название браузера и размер экрана. Ваш PDF не отправляется.</p>
+<p>Если вы отправляете форму «Сообщить о проблеме» на главной странице, к нам приходят: ваш e-mail, сообщение, версия сайта, выбранный язык, название браузера и размер экрана. Ваш файл не отправляется.</p>
 <p>Форма работает через сервис <a href="https://formsubmit.co/" rel="noopener">FormSubmit</a>, который пересылает сообщение на наш e-mail. Мы используем эти данные только чтобы ответить вам и исправить проблему. Мы не продаём их и не используем для рекламы. Если хотите, чтобы ваше сообщение удалили, напишите нам.</p>
 
 <h2>Реклама и cookie (Google AdSense)</h2>
@@ -143,8 +143,8 @@ try { var th = localStorage.getItem('examprep_theme');
 
 <h2>Другие сервисы</h2>
 <ul>
-  <li><strong>GitHub Pages</strong> размещает сайт. Как и любой хостинг, он может недолго хранить IP-адрес и данные браузера в технических журналах.</li>
-  <li><strong>cdnjs (Cloudflare)</strong> используется для загрузки библиотеки чтения PDF (PDF.js). При этом Cloudflare видит ваш IP-адрес.</li>
+  <li><strong>Cloudflare</strong> размещает сайт. Как и любой хостинг, он может недолго хранить IP-адрес и данные браузера в технических журналах.</li>
+  <li><strong>cdnjs (Cloudflare)</strong> используется для загрузки библиотек чтения PDF (PDF.js) и Word/Excel (JSZip). При этом Cloudflare видит ваш IP-адрес.</li>
   <li>Шрифты хранятся на самом сайте, для них запросы третьим сторонам не отправляются.</li>
 </ul>
 
@@ -171,7 +171,7 @@ try { var th = localStorage.getItem('examprep_theme');
       <a href="../../ru/usloviya/">Условия использования</a>
       <a href="../../ru/kontakty/">Контакты</a>
     </nav>
-    <p>ExamPrep Studio не хранит тестовые базы университетов. Ваш PDF читается только на вашем устройстве. · v1.5</p>
+    <p>ExamPrep Studio не хранит тестовые базы университетов. Ваш PDF читается только на вашем устройстве. · v1.6</p>
   </div>
 </footer>
 
@@ -189,6 +189,6 @@ document.getElementById('theme-btn').addEventListener('click', function () {
   try { localStorage.setItem('examprep_theme', dark ? 'dark' : 'light'); } catch (e) {}
 });
 </script>
-<script src="../../ads.js?v=1.5" defer></script>
+<script src="../../ads.js?v=1.6" defer></script>
 </body>
 </html>
