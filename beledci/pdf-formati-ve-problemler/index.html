@@ -38,7 +38,7 @@ try { var th = localStorage.getItem('examprep_theme');
 <link rel="apple-touch-icon" href="../../icon/apple-touch-icon.png">
 <link rel="manifest" href="../../manifest.webmanifest">
 <link rel="preload" href="../../assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../assets/css/styles.css?v=1.5">
+<link rel="stylesheet" href="../../assets/css/styles.css?v=1.6">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8544355391343388" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -139,6 +139,16 @@ try { var th = localStorage.getItem('examprep_theme');
   <li>Yeni sual variantlardan sonra adi mətn gələndə başlayır.</li>
 </ul>
 
+<h2>Digər formatlar: A) B) C), cavab açarı, Word, Excel</h2>
+<p>ExamPrep • / √ üslubunda olmayan sualları da oxuyur: PDF, Word (.docx), Excel (.xlsx), CSV, mətn faylları və ya ana səhifədə yapışdırılan mətn:</p>
+<ul>
+  <li><strong>Cavab sətri olan variantlar:</strong> A) B) C) … və sonra <code>Cavab: B</code> (Moodle-un Aiken formatı da işləyir).</li>
+  <li><strong>Sonda cavab açarı:</strong> nömrəli suallar, sonra <code>Cavablar: 1-B 2-C 3-A</code> kimi siyahı.</li>
+  <li><strong>Ulduz işarəsi:</strong> <code>*B) Paris</code> və ya <code>B) Paris *</code>.</li>
+  <li><strong>Cədvəllər:</strong> sual sütunu, variant sütunları və cavab sütunu (hərf, nömrə və ya variantın mətni).</li>
+</ul>
+<p>Köhnə .doc və .xls faylları oxunmur: onları açıb .docx və ya .xlsx kimi saxla.</p>
+
 <h2>“√ işarəsi yoxdur” xəbərdarlığı</h2>
 <p>Bu o deməkdir ki, bəzi suallarda düzgün variantın işarəsi mətn kimi oxunmadı və birinci variant düzgün sayıldı. Səbəblər:</p>
 <ul>
@@ -201,7 +211,7 @@ try { var th = localStorage.getItem('examprep_theme');
       <a href="../../istifade-sertleri/">İstifadə şərtləri</a>
       <a href="../../elaqe/">Əlaqə</a>
     </nav>
-    <p>ExamPrep Studio heç bir universitet test bazasını saxlamır. PDF faylın yalnız sənin cihazında oxunur. · v1.5</p>
+    <p>ExamPrep Studio heç bir universitet test bazasını saxlamır. PDF faylın yalnız sənin cihazında oxunur. · v1.6</p>
   </div>
 </footer>
 
@@ -219,6 +229,6 @@ document.getElementById('theme-btn').addEventListener('click', function () {
   try { localStorage.setItem('examprep_theme', dark ? 'dark' : 'light'); } catch (e) {}
 });
 </script>
-<script src="../../ads.js?v=1.5" defer></script>
+<script src="../../ads.js?v=1.6" defer></script>
 </body>
 </html>

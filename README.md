@@ -1,13 +1,14 @@
 # ExamPrep Studio
 
-Turn a university test-bank PDF (• wrong option, √ correct option) into a practice exam, right in the browser.
+Turn any questions into practice tests, right in the browser: PDF, Word (.docx), Excel (.xlsx), CSV, text files or pasted text.
 Live: https://exampreparationstudio.online/ (hosted on Cloudflare, domain at Hostinger)
 
-**Bring your own PDF.** The site never hosts test banks. A file you open is read inside your browser and never uploaded. Quizzes, drafts and history stay on your device (localStorage + IndexedDB).
+**Bring your own questions.** The site never hosts exams or test banks. A file you open is read inside your browser and never uploaded. Quizzes, drafts and history stay on your device (localStorage + IndexedDB).
 
 ## Features
 
-- **PDF parser** for the Azerbaijani test-bank format: groups text into lines, detects `•` / `√` (and similar) markers, keeps numbered lines inside the question, and skips and logs blocks with fewer than 2 options.
+- **Formats, auto-detected** (`formats.js`): A) B) C) options with an `Answer: B` line (also Moodle's Aiken format), an answer key at the end (`Answers: 1-B 2-C`), `*` marked options, • / √ lists, and tables (question, option and answer columns). Answer words work in English, Azerbaijani, Russian, Turkish and Uzbek. Word and Excel files are read with JSZip (loaded only when needed).
+- **Original PDF parser** for the Azerbaijani • / √ test-bank format (unchanged, always tried first for PDFs): groups text into lines, detects `•` / `√` (and similar) markers, keeps numbered lines inside the question, and skips and logs blocks with fewer than 2 options.
 - **Formulas as pictures**: equations that aren't real text (Word math objects) are cut out of the page as images, with the answer marks hidden.
 - **Random exams** from any question range (Fisher–Yates shuffle), with a "show answer" toggle.
 - **Review** with wrong answers first, plus a full history of attempts.
@@ -19,7 +20,8 @@ Live: https://exampreparationstudio.online/ (hosted on Cloudflare, domain at Hos
 ```
 index.html              page shell, SEO / share tags, APP_VERSION (single source)
 i18n.js                 all interface text (az / ru / en)
-script.js               parser (unchanged) + interface
+script.js               original • / √ PDF parser (unchanged) + interface
+formats.js              other formats: A) B) C), answer keys, Aiken, Word, Excel, CSV, text
 assets/css/styles.css   hand-written CSS, no framework
 assets/fonts/           Onest + Unbounded (self-hosted, OFL)
 ads.js                  AdSense slots (hidden until SHOW_AD_SLOTS = true)

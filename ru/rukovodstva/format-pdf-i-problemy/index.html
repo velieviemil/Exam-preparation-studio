@@ -38,7 +38,7 @@ try { var th = localStorage.getItem('examprep_theme');
 <link rel="apple-touch-icon" href="../../../icon/apple-touch-icon.png">
 <link rel="manifest" href="../../../manifest.webmanifest">
 <link rel="preload" href="../../../assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../../assets/css/styles.css?v=1.5">
+<link rel="stylesheet" href="../../../assets/css/styles.css?v=1.6">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8544355391343388" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -139,6 +139,16 @@ try { var th = localStorage.getItem('examprep_theme');
   <li>Новый вопрос начинается, когда после вариантов снова идёт обычный текст.</li>
 </ul>
 
+<h2>Другие форматы: A) B) C), ключ ответов, Word, Excel</h2>
+<p>ExamPrep читает и вопросы не в стиле • / √: из PDF, Word (.docx), Excel (.xlsx), CSV, текстовых файлов или текста, вставленного на главной странице:</p>
+<ul>
+  <li><strong>Варианты со строкой ответа:</strong> A) B) C) … и затем <code>Ответ: B</code> (подходит и формат Aiken из Moodle).</li>
+  <li><strong>Ключ ответов в конце:</strong> нумерованные вопросы, затем список вида <code>Ответы: 1-B 2-C 3-A</code>.</li>
+  <li><strong>Звёздочка:</strong> <code>*B) Париж</code> или <code>B) Париж *</code>.</li>
+  <li><strong>Таблицы:</strong> столбец вопроса, столбцы вариантов и столбец ответа (буква, номер или текст варианта).</li>
+</ul>
+<p>Старые файлы .doc и .xls не читаются: откройте их и сохраните как .docx или .xlsx.</p>
+
 <h2>Предупреждение «Без отметки √»</h2>
 <p>Это значит, что в некоторых вопросах знак правильного варианта не прочитался как текст, и правильным был принят первый вариант. Причины:</p>
 <ul>
@@ -201,7 +211,7 @@ try { var th = localStorage.getItem('examprep_theme');
       <a href="../../../ru/usloviya/">Условия использования</a>
       <a href="../../../ru/kontakty/">Контакты</a>
     </nav>
-    <p>ExamPrep Studio не хранит тестовые базы университетов. Ваш PDF читается только на вашем устройстве. · v1.5</p>
+    <p>ExamPrep Studio не хранит тестовые базы университетов. Ваш PDF читается только на вашем устройстве. · v1.6</p>
   </div>
 </footer>
 
@@ -219,6 +229,6 @@ document.getElementById('theme-btn').addEventListener('click', function () {
   try { localStorage.setItem('examprep_theme', dark ? 'dark' : 'light'); } catch (e) {}
 });
 </script>
-<script src="../../../ads.js?v=1.5" defer></script>
+<script src="../../../ads.js?v=1.6" defer></script>
 </body>
 </html>

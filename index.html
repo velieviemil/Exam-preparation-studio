@@ -6,7 +6,7 @@
 
 <!-- ── Version: the ONLY place to change it (tools/site.mjs updates the ?v= stamps too) ── -->
 <script>
-const APP_VERSION = '1.5';
+const APP_VERSION = '1.6';
 // Set theme + language before first paint (no flash).
 (function () {
   try {
@@ -19,9 +19,9 @@ const APP_VERSION = '1.5';
 })();
 </script>
 
-<title>ExamPrep Studio — Free Exam Prep & Practice Tests from Your PDF</title>
-<meta name="claude:search" content="A study tool that turns a university test-bank PDF in the bullet and check-mark format into a randomized practice exam. Students upload their own PDF, pick a question range, answer multiple-choice questions and review wrong answers first. Calm blush-cream and periwinkle interface in Azerbaijani, Russian and English, similar to a flashcard or mock-exam app.">
-<meta name="description" content="Free exam preparation tool for university students. Upload your test bank PDF, practise with 50 random questions and review your mistakes first. Works on your phone, no sign-up, available in English, Azerbaijani and Russian.">
+<title>ExamPrep Studio — Free Exam Prep: Turn Any Questions into Practice Tests</title>
+<meta name="claude:search" content="A free study tool that turns questions from a PDF, Word or Excel file, or pasted text, into randomized practice tests. Students add their own questions, pick a range, answer multiple-choice questions and review wrong answers first. Calm blush-cream and periwinkle interface in English, Azerbaijani and Russian, similar to a flashcard or mock-exam app.">
+<meta name="description" content="Free exam preparation for university students. Turn any questions into practice tests: upload a PDF, Word or Excel file or paste text, practise with random questions and review your mistakes first. No sign-up.">
 <link rel="canonical" href="https://exampreparationstudio.online/">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#f6f0eb" media="(prefers-color-scheme: light)">
@@ -31,19 +31,19 @@ const APP_VERSION = '1.5';
 <!-- Share previews (Telegram, WhatsApp, Facebook, X) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ExamPrep Studio">
-<meta property="og:title" content="ExamPrep Studio — Free Exam Prep & Practice Tests from Your PDF">
-<meta property="og:description" content="Free exam prep for university students: turn your test bank PDF into practice exams with random questions, and see your mistakes first. No sign-up.">
+<meta property="og:title" content="ExamPrep Studio — Free Exam Prep: Turn Any Questions into Practice Tests">
+<meta property="og:description" content="Free exam prep: turn any questions (PDF, Word, Excel or pasted text) into practice tests with random questions, and see your mistakes first.">
 <meta property="og:url" content="https://exampreparationstudio.online/">
 <meta property="og:image" content="https://exampreparationstudio.online/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ExamPrep Studio: free exam prep, turn your test PDF into a practice exam">
+<meta property="og:image:alt" content="ExamPrep Studio: free exam prep, turn any questions into practice tests">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="az_AZ">
 <meta property="og:locale:alternate" content="ru_RU">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ExamPrep Studio — Free Exam Prep & Practice Tests from Your PDF">
-<meta name="twitter:description" content="Free exam prep: turn your test bank PDF into practice exams with random questions.">
+<meta name="twitter:title" content="ExamPrep Studio — Free Exam Prep: Turn Any Questions into Practice Tests">
+<meta name="twitter:description" content="Free exam prep: turn any questions into practice tests with random questions.">
 <meta name="twitter:image" content="https://exampreparationstudio.online/og-image.png">
 
 <!-- Icons + install -->
@@ -56,7 +56,7 @@ const APP_VERSION = '1.5';
 <!-- Fonts and styles (self-hosted, no CDN) -->
 <link rel="preload" href="./assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./assets/css/styles.css?v=1.5">
+<link rel="stylesheet" href="./assets/css/styles.css?v=1.6">
 
 <!-- Google AdSense (needed for site verification; ad slots stay hidden until approval, see ads.js) -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8544355391343388" crossorigin="anonymous"></script>
@@ -92,7 +92,7 @@ const APP_VERSION = '1.5';
         "az",
         "ru"
       ],
-      "description": "Free exam preparation (exam prep) tool for university students. Turns a test bank PDF in the • / √ format into practice exams with random questions, scoring and a review of wrong answers. Your PDF never leaves your device.",
+      "description": "Free exam preparation (exam prep) tool for university students. Turns questions from a PDF, Word (.docx), Excel (.xlsx), CSV or pasted text into practice tests with random questions, scoring and a review of wrong answers. Files never leave the device.",
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -103,7 +103,7 @@ const APP_VERSION = '1.5';
         "Exam Prep Studio",
         "Exam Preparation Studio"
       ],
-      "keywords": "exam prep, exam preparation, university exam, practice exam, practice test, mock exam, test bank, quiz from PDF, imtahan hazırlığı, test bazası, подготовка к экзамену",
+      "keywords": "exam prep, exam preparation, university exam, practice test, practice exam, mock exam, quiz maker, quiz from PDF, quiz from Word, Aiken format, imtahan hazırlığı, sınaq testi, подготовка к экзамену",
       "audience": {
         "@type": "EducationalAudience",
         "educationalRole": "student"
@@ -124,26 +124,26 @@ const APP_VERSION = '1.5';
         },
         {
           "@type": "Question",
+          "name": "Which files work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "PDF, Word (.docx), Excel (.xlsx), CSV and plain text. You can also paste questions directly. Old .doc and .xls files need to be saved as .docx or .xlsx first."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Does it work on a phone?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Open the site, choose the PDF from your files and practice. Your progress is saved even if you close the tab."
+            "text": "Yes. Open the site, choose the file from your phone and practice. Your progress is saved even if you close the tab."
           }
         },
         {
           "@type": "Question",
-          "name": "Where do I get a test bank?",
+          "name": "Where do the questions come from?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "From your university, teacher or group. ExamPrep only reads files you open yourself."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Why are some questions shown as pictures?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Formulas made with Word's equation editor are not real text in a PDF, so ExamPrep cuts that part of the page out as a picture. The answer marks are hidden."
+            "text": "From you: your notes, practice questions from your teacher, or past papers your university lets you use. ExamPrep only reads files you open yourself."
           }
         }
       ]
@@ -158,8 +158,8 @@ const APP_VERSION = '1.5';
   <main class="page">
     <section class="hero">
       <div class="hero__text">
-        <h1 class="hero__title">Turn your test PDF into a practice exam</h1>
-        <p class="hero__lead">Free exam prep for university students. Upload a test bank in the • / √ format. ExamPrep picks random questions from the range you choose, checks your answers and shows your mistakes first.</p>
+        <h1 class="hero__title">Turn any questions into practice tests</h1>
+        <p class="hero__lead">Free exam prep for university students. Upload a PDF, Word or Excel file, or paste your questions. ExamPrep finds the answers, picks random questions from the range you choose and shows your mistakes first.</p>
         <noscript><p class="hero__lead"><strong>Please turn on JavaScript in your browser to use the site.</strong></p></noscript>
       </div>
     </section>
@@ -167,8 +167,9 @@ const APP_VERSION = '1.5';
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
-<script src="./ads.js?v=1.5" defer></script>
-<script src="./i18n.js?v=1.5" defer></script>
-<script src="./script.js?v=1.5" defer></script>
+<script src="./ads.js?v=1.6" defer></script>
+<script src="./formats.js?v=1.6" defer></script>
+<script src="./i18n.js?v=1.6" defer></script>
+<script src="./script.js?v=1.6" defer></script>
 </body>
 </html>

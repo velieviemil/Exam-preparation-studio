@@ -434,9 +434,33 @@ body[data-view="quiz"] .page { padding-bottom: var(--s5); }
   padding: 7px 10px; border-radius: 9px; color: var(--muted);
 }
 .drop__opts li + li { margin-top: 2px; }
-.drop__mk { width: 1em; text-align: center; font-weight: 700; color: var(--ink); }
 .drop__opts .is-right { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
 .drop__opts .is-right .drop__mk { color: var(--accent-ink); }
+
+.drop__mk { width: auto; min-width: 1.6em; font-weight: 600; color: var(--muted); }
+.drop__opts .is-right .drop__mk { color: var(--accent-ink); }
+.drop__tick { margin-left: auto; font-weight: 700; color: var(--accent-ink); }
+
+/* Paste questions */
+.paste__open { display: inline-flex; align-items: center; gap: 6px; margin-top: var(--s4); font-weight: 600; font-size: var(--fs-sm); }
+.paste { margin-top: var(--s4); padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+.paste__area { font-family: var(--font-mono); font-size: .85rem; min-height: 10rem; }
+.paste .btn-row { margin-top: var(--s3); }
+
+/* Supported formats */
+.format__lead { margin: calc(-1 * var(--s3)) 0 var(--s5); max-width: 60ch; }
+.formats { display: grid; gap: var(--s3); }
+.format { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.format figcaption { display: grid; gap: 2px; }
+.format__title { font-weight: 650; }
+.format pre {
+  flex: 1; margin: 0; padding: var(--s3) var(--s4); border-radius: var(--r-md);
+  background: var(--surface-2); border: 1px solid var(--line);
+  font-family: var(--font-mono); font-size: .78rem; line-height: 1.7;
+  white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted);
+}
+.format pre b { color: var(--accent-ink); font-weight: 700; }
+.format__rules { margin-top: var(--s5); }
 
 .drop__cta { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s4); }
 .drop__cta > .icon {
@@ -885,6 +909,7 @@ body[data-view="quiz"] .toasts { bottom: calc(96px + env(safe-area-inset-bottom)
   .update-banner { left: 50%; right: auto; transform: translateX(-50%); max-width: 32rem; }
   .panel { padding: var(--s7) var(--s6) var(--s5); margin: 0; }
   .steps { grid-template-columns: repeat(3, 1fr); }
+  .formats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); }
   .step { grid-template-columns: 1fr; }
   .step::before { grid-row: auto; margin-bottom: var(--s3); }
   .byo { padding: var(--s6); }

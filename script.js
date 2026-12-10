@@ -711,6 +711,8 @@ let state = {
   discardedCount: 0,
   discardedItems: [],
   showSkippedLog: false,
+  sourceFormat: '',
+  pasteOpen: false,
   forceImages: prefGet('examprep_force_images') === '1',
 };
 
@@ -749,7 +751,7 @@ const GUIDES = {
   ] },
   en: { index: 'en/guides/', items: [
     { path: 'en/guides/how-to-prepare-for-a-test-exam/', title: 'How to prepare for a university exam', text: 'A simple plan: split the test bank into ranges, practise 50 questions a day and review your mistakes the right way.' },
-    { path: 'en/guides/turn-a-test-bank-pdf-into-a-quiz/', title: 'How to turn a test bank PDF into a quiz', text: 'Step-by-step instructions from opening the PDF to reviewing your results, on phone and computer.' },
+    { path: 'en/guides/turn-a-test-bank-pdf-into-a-quiz/', title: 'How to turn your questions into a practice test', text: 'Step-by-step: from your file (PDF, Word, Excel or pasted text) to reviewing your results, on phone and computer.' },
     { path: 'en/guides/pdf-format-and-common-problems/', title: 'PDF format: common problems', text: 'What to do if the √ isn\'t found, formulas look empty or a question was skipped.' },
   ] },
 };
@@ -863,9 +865,20 @@ function dropZone(compact) {
     <div class="drop__sheet" aria-hidden="true">
       <p class="drop__q"><span class="drop__num">1.</span>${escapeHtml(t('sample.q'))}</p>
       <ul class="drop__opts">
-        ${opts.map((o, i) => `<li class="${i === 1 ? 'is-right' : ''}"><span class="drop__mk">${i === 1 ? '√' : '•'}</span>${escapeHtml(o)}</li>`).join('')}
+        ${opts.map((o, i) => `<li class="${i === 1 ? 'is-right' : ''}"><span class="drop__mk">${'ABCD'[i]})</span>${escapeHtml(o)}${i === 1 ? '<span class="drop__tick" aria-hidden="true">√</span>' : ''}</li>`).join('')}
       </ul>
     </div>`;
+  const paste = state.pasteOpen ? `
+    <div class="paste" id="paste-box">
+      <label class="field__label" for="paste-text">${escapeHtml(t('paste.label'))}</label>
+      <textarea class="input textarea paste__area" id="paste-text" rows="8" spellcheck="false"
+        placeholder="${escapeHtml(t('paste.placeholder'))}" oninput="pasteText = this.value">${escapeHtml(pasteText)}</textarea>
+      <div class="btn-row">
+        <button type="button" class="btn btn--primary" onclick="handlePaste()">${escapeHtml(t('paste.go'))}</button>
+        <button type="button" class="btn btn--ghost" onclick="togglePaste()">${escapeHtml(t('paste.cancel'))}</button>
+      </div>
+    </div>` : `
+    <button type="button" class="link paste__open" onclick="togglePaste()" aria-expanded="false" aria-controls="paste-box">${icon('file')}${escapeHtml(t('paste.open'))}</button>`;
   return `
     <label id="drop-zone" class="drop${compact ? ' drop--compact' : ''}" for="pdf-input">
       ${sheet}
@@ -877,7 +890,8 @@ function dropZone(compact) {
         </span>
       </span>
     </label>
-    <input type="file" accept=".pdf,application/pdf" id="pdf-input" class="sr-only" aria-label="${escapeHtml(t('drop.label'))}">
+    <input type="file" accept="${ACCEPT_TYPES}" id="pdf-input" class="sr-only" aria-label="${escapeHtml(t('drop.label'))}">
+    ${paste}
     <label class="check">
       <input type="checkbox" id="force-img" ${state.forceImages ? 'checked' : ''} onchange="toggleForceImages(this.checked)">
       <span>${escapeHtml(t('force.label'))}</span>
@@ -899,21 +913,17 @@ function renderInfoPanel() {
 
       ${adSlot('home')}
 
-      <section class="section section--split" aria-labelledby="format-title">
-        <div>
-          <h2 class="section__title" id="format-title">${escapeHtml(t('format.title'))}</h2>
-          <ul class="rules">${rules.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul>
+      <section class="section" aria-labelledby="format-title">
+        <h2 class="section__title" id="format-title">${escapeHtml(t('format.title'))}</h2>
+        <p class="muted format__lead">${escapeHtml(t('format.lead'))}</p>
+        <div class="formats">
+          ${t('format.items').map(([title, text, sample]) => `
+            <figure class="format">
+              <figcaption><span class="format__title">${escapeHtml(title)}</span><span class="muted small">${escapeHtml(text)}</span></figcaption>
+              <pre>${sample}</pre>
+            </figure>`).join('')}
         </div>
-        <figure class="example">
-          <figcaption>${escapeHtml(t('format.example'))}</figcaption>
-<pre>Cinayət hüququnda termin nəyi bildirir?
-1. Latınca "delictum" sözündən yaranıb
-2. Hüquqazidd əməli bildirir
-   • Mülki hüquq pozuntusu
-   <b>√ Cinayət əməlini bildirən termin</b>
-   • İnzibati xəta
-   • Mülki müqavilə pozuntusu</pre>
-        </figure>
+        <ul class="rules format__rules">${t('format.rules').map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul>
       </section>
 
       <section class="section byo" aria-labelledby="byo-title">
@@ -1119,7 +1129,7 @@ function renderUpload() {
         <h1 class="card__title file-name">${icon('file')}<span>${escapeHtml(state.fileName)}</span></h1>
         <ul class="facts">
           <li>${escapeHtml(t('loaded.count', { n: state.questions.length }))}</li>
-          <li>${escapeHtml(t('loaded.mcq', { n: mcqCount }))}</li>
+          ${state.sourceFormat ? `<li>${escapeHtml(t('fmt.' + state.sourceFormat))}</li>` : ''}
           ${noCheckCount > 0
             ? `<li class="fact--warn">${icon('alert')}${escapeHtml(t('loaded.noCheck', { n: noCheckCount }))}</li>`
             : `<li class="fact--ok">${icon('check')}${escapeHtml(t('loaded.allAnswers'))}</li>`}
@@ -1548,53 +1558,95 @@ document.addEventListener('keydown', e => {
   if (letter && q.options.some(o => o.letter === letter)) { e.preventDefault(); selectAnswer(letter); }
 });
 
+const ACCEPT_TYPES = '.pdf,.docx,.xlsx,.csv,.tsv,.txt,.md,application/pdf,text/plain,text/csv';
+const RX_SUPPORTED = /\.(pdf|docx|xlsx|csv|tsv|txt|md)$/i;
+
+/* PDFs: the original • / √ parser always runs first and is used whenever it finds
+   real √ answers. Only if it doesn't, the same extracted text is tried with the
+   other formats (A) B) C) + answers, answer key, …) and the better result wins. */
+async function parseAnyPDF(file, onProgress) {
+  const qs = await parsePDF(file, { forceImages: state.forceImages }, onProgress);
+  const answered = qs.filter(q => !q.noCheckmark).length;
+  if (qs.length && answered >= qs.length * 0.5) { qs.format = 'checkmark'; return qs; }
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  const lines = await extractLines(pdf);
+  const alt = ImportFormats.parseText(lines.map(l => l.text).join('\n'));
+  const altAnswered = ImportFormats.answeredCount(alt);
+  if (alt.length && (altAnswered > answered || (altAnswered === answered && alt.length > qs.length))) return alt;
+  qs.format = 'checkmark';
+  return qs;
+}
+
 async function handleFile(file) {
-  const isPdf = file && (file.type === 'application/pdf' || /\.pdf$/i.test(file.name || ''));
-  if (!isPdf) {
-    toast(t('err.notPdf'), 'error'); return;
+  if (!file) return;
+  const name = file.name || '';
+  const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(name);
+  if (/\.(doc|xls|ppt|pptx|odt|ods)$/i.test(name)) { toast(t('err.oldOffice'), 'error'); return; }
+  if (!isPdf && !RX_SUPPORTED.test(name) && !(file.type || '').startsWith('text/')) {
+    toast(t('err.notSupported'), 'error'); return;
   }
-  if (!window.pdfjsLib) {
-    toast(t('err.pdfLib'), 'error'); return;
-  }
+  if (isPdf && !window.pdfjsLib) { toast(t('err.pdfLib'), 'error'); return; }
+
   state.loading = true;
   state.loadingText = t('loading.reading');
   state.parseError = null;
   render();
-
   try {
-    const qs = await parsePDF(file, { forceImages: state.forceImages }, (d, n, what) => {
-      const el = document.getElementById('loading-text');
-      if (el) el.textContent = what === 'Checking'
-        ? t('loading.checking', { d, n })
-        : t('loading.capturing', { d, n });
-    });
-    if (qs.length === 0) {
-      state.parseError = t('err.noQuestions');
-      state.loading = false; render(); return;
-    }
-    state.questions       = qs;
-    state.fileName        = file.name;
-    imgStore = buildImgStore(qs, file.name);
-    await idbSet('imgs', imgStore);
-    state.quizRange        = { from: 1, to: Math.min(50, qs.length) };
-    state.discardedCount   = qs.discardedCount || 0;
-    state.discardedItems   = qs.discardedItems || [];
-    state.showSkippedLog   = false;
-    state.loading          = false;
-    state.view             = 'upload';
-    toast(
-      state.discardedCount > 0
-        ? t('ok.parsedSkipped', { n: qs.length, s: state.discardedCount })
-        : t('ok.parsed', { n: qs.length }),
-      'success'
-    );
-    render();
-    window.scrollTo(0, 0);
+    const qs = isPdf
+      ? await parseAnyPDF(file, (d, n, what) => {
+          const el = document.getElementById('loading-text');
+          if (el) el.textContent = what === 'Checking' ? t('loading.checking', { d, n }) : t('loading.capturing', { d, n });
+        })
+      : await ImportFormats.parseFile(file);
+    await useQuestions(qs, name);
   } catch (e) {
-    state.parseError = t('err.parse', { m: e.message });
+    state.parseError = e.message === 'unsupported' ? t('err.notSupported') : t('err.parse', { m: e.message });
     state.loading = false;
     render();
   }
+}
+
+// Pasted text goes through the same format detection as files.
+let pasteText = '';
+async function handlePaste() {
+  const text = (document.getElementById('paste-text') || {}).value || pasteText;
+  pasteText = text;
+  if (!text.trim()) { toast(t('paste.empty'), 'error'); return; }
+  state.parseError = null;
+  const qs = ImportFormats.parseText(text);
+  await useQuestions(qs, t('paste.fileName'));
+  if (qs.length) { pasteText = ''; state.pasteOpen = false; }
+}
+function togglePaste() {
+  state.pasteOpen = !state.pasteOpen;
+  render();
+  if (state.pasteOpen) { const el = document.getElementById('paste-text'); if (el) el.focus(); }
+}
+
+async function useQuestions(qs, fileName) {
+  if (!qs.length) {
+    state.parseError = t('err.noQuestions');
+    state.loading = false; render(); return;
+  }
+  state.questions        = qs;
+  state.fileName         = fileName;
+  state.sourceFormat     = qs.format || '';
+  imgStore = buildImgStore(qs, fileName);
+  await idbSet('imgs', imgStore);
+  state.quizRange        = { from: 1, to: Math.min(50, qs.length) };
+  state.discardedCount   = qs.discardedCount || 0;
+  state.discardedItems   = qs.discardedItems || [];
+  state.showSkippedLog   = false;
+  state.loading          = false;
+  state.view             = 'upload';
+  toast(
+    state.discardedCount > 0
+      ? t('ok.parsedSkipped', { n: qs.length, s: state.discardedCount })
+      : t('ok.parsed', { n: qs.length }),
+    'success'
+  );
+  render();
+  window.scrollTo(0, 0);
 }
 
 function updateRange() {
