@@ -71,6 +71,7 @@ const pages = walk(SRC).map(file => {
   const urlPath = rel === 'index' ? '' : (rel.endsWith('/index') ? rel.slice(0, -5) : rel + '/');
   return { lang: 'az', ...meta, body: raw.slice(m[0].length), urlPath, out: join(ROOT, urlPath, 'index.html') };
 });
+const LANG_NAMES = { az: 'Azərbaycanca', ru: 'Русский', en: 'English' };
 const guidesIn = lang => pages.filter(p => p.kind === 'guide' && p.lang === lang).sort((a, b) => (a.order || 0) - (b.order || 0));
 // Translations of the same page share a "group"; they link to each other (hreflang).
 const alternates = p => p.group ? pages.filter(q => q.group === p.group) : [p];
@@ -80,6 +81,9 @@ const ICON = {
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
   right: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  chevron: '<path d="m6 9 6 6 6-6"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
   upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
 };
 const icon = (n, cls = '') => `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON[n]}</svg>`;
@@ -87,9 +91,8 @@ const icon = (n, cls = '') => `<svg class="icon ${cls}" viewBox="0 0 24 24" fill
 function guideCards(base, lang, exclude) {
   return `<ul class="guide-list">${guidesIn(lang).filter(g => g !== exclude).map(g => `
     <li><a class="guide-card" href="${base}${g.urlPath}">
-      <span class="guide-card__title">${esc(g.h1 || g.title)}</span>
+      <h2 class="guide-card__title">${esc(g.h1 || g.title)}</h2>
       <span class="guide-card__text">${esc(g.summary || g.description)}</span>
-      <span class="guide-card__more">${L[lang].read} ${icon('right')}</span>
     </a></li>`).join('')}</ul>`;
 }
 
@@ -201,7 +204,14 @@ ${JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }, null, 2)}
       <a href="${base}${toolPath}" class="doc-nav__tool">${T.tool}</a>
     </nav>
     <div class="tools">
-      ${alts.length > 1 ? `<nav class="doc-langs" aria-label="${T.langs}">${['az', 'ru', 'en'].map(l => { const a = alts.find(x => x.lang === l); return a ? `<a href="${base}${a.urlPath}" lang="${l}" hreflang="${l}"${l === p.lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>` : ''; }).join('')}</nav>` : ''}
+      ${alts.length > 1 ? `<div class="lang">
+        <button type="button" class="lang__btn" id="lang-btn" aria-expanded="false" aria-controls="lang-menu" aria-label="${T.langs}: ${LANG_NAMES[p.lang]}">
+          ${icon('globe')}<span class="lang__current">${p.lang.toUpperCase()}</span>${icon('chevron', 'lang__chev')}
+        </button>
+        <ul class="lang__menu" id="lang-menu" hidden>${['az', 'ru', 'en'].map(l => { const a = alts.find(x => x.lang === l); return a ? `
+          <li><a class="lang__item" href="${base}${a.urlPath}" lang="${l}" hreflang="${l}" data-lang="${l}"${l === p.lang ? ' aria-current="true"' : ''}><span class="lang__code">${l.toUpperCase()}</span><span class="lang__name">${LANG_NAMES[l]}</span>${l === p.lang ? icon('check', 'lang__tick') : ''}</a></li>` : ''; }).join('')}
+        </ul>
+      </div>` : ''}
       <button type="button" class="icon-btn" id="theme-btn" aria-label="${T.theme}">${icon('moon', 'only-light')}${icon('sun', 'only-dark')}</button>
     </div>
   </div>
@@ -250,6 +260,18 @@ document.getElementById('back-link').addEventListener('click', function (e) {
     if (ref && ref.origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); }
   } catch (err) {}
 });
+(function () {
+  var btn = document.getElementById('lang-btn'), menu = document.getElementById('lang-menu');
+  if (!btn) return;
+  function set(open) { menu.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  btn.addEventListener('click', function (e) { e.stopPropagation(); set(menu.hidden); if (!menu.hidden) menu.querySelector('a').focus(); });
+  document.addEventListener('click', function (e) { if (!menu.hidden && !menu.contains(e.target)) set(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { set(false); btn.focus(); } });
+  menu.addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-lang]');
+    if (a) { try { localStorage.setItem('examprep_lang', a.getAttribute('data-lang')); } catch (err) {} }
+  });
+})();
 document.getElementById('theme-btn').addEventListener('click', function () {
   var dark = document.documentElement.classList.toggle('dark');
   try { localStorage.setItem('examprep_theme', dark ? 'dark' : 'light'); } catch (e) {}

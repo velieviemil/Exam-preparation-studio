@@ -9,8 +9,8 @@ try { var th = localStorage.getItem('examprep_theme');
   if (th !== 'dark' && th !== 'light') th = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   if (th === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
 </script>
-<title>Test bank PDF format and common problems | ExamPrep Studio</title>
-<meta name="description" content="What a test bank PDF should look like, why the √ mark isn't found, why formulas show up as pictures, and what to do with scanned PDFs.">
+<title>Question PDF format and common problems | ExamPrep Studio</title>
+<meta name="description" content="What a question PDF should look like, why the √ mark isn't found, why formulas show up as pictures, and what to do with scanned PDFs.">
 <link rel="canonical" href="https://exampreparationstudio.online/en/guides/pdf-format-and-common-problems/">
 <link rel="alternate" hreflang="az" href="https://exampreparationstudio.online/beledci/pdf-formati-ve-problemler/">
 <link rel="alternate" hreflang="en" href="https://exampreparationstudio.online/en/guides/pdf-format-and-common-problems/">
@@ -22,23 +22,23 @@ try { var th = localStorage.getItem('examprep_theme');
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ExamPrep Studio">
-<meta property="og:title" content="Test bank PDF format and common problems | ExamPrep Studio">
-<meta property="og:description" content="What a test bank PDF should look like, why the √ mark isn't found, why formulas show up as pictures, and what to do with scanned PDFs.">
+<meta property="og:title" content="Question PDF format and common problems | ExamPrep Studio">
+<meta property="og:description" content="What a question PDF should look like, why the √ mark isn't found, why formulas show up as pictures, and what to do with scanned PDFs.">
 <meta property="og:url" content="https://exampreparationstudio.online/en/guides/pdf-format-and-common-problems/">
 <meta property="og:image" content="https://exampreparationstudio.online/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Test bank PDF format and common problems | ExamPrep Studio">
-<meta name="twitter:description" content="What a test bank PDF should look like, why the √ mark isn't found, why formulas show up as pictures, and what to do with scanned PDFs.">
+<meta name="twitter:title" content="Question PDF format and common problems | ExamPrep Studio">
+<meta name="twitter:description" content="What a question PDF should look like, why the √ mark isn't found, why formulas show up as pictures, and what to do with scanned PDFs.">
 <meta name="twitter:image" content="https://exampreparationstudio.online/og-image.png">
 <link rel="icon" href="../../../favicon.ico" sizes="48x48">
 <link rel="icon" href="../../../icon/favicon-96.png" sizes="96x96" type="image/png">
 <link rel="apple-touch-icon" href="../../../icon/apple-touch-icon.png">
 <link rel="manifest" href="../../../manifest.webmanifest">
 <link rel="preload" href="../../../assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../../assets/css/styles.css?v=1.6">
+<link rel="stylesheet" href="../../../assets/css/styles.css?v=1.7">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8544355391343388" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -70,7 +70,7 @@ try { var th = localStorage.getItem('examprep_theme');
     {
       "@type": "Article",
       "headline": "PDF format: common problems",
-      "description": "What a test bank PDF should look like, why the √ mark isn't found, why formulas show up as pictures, and what to do with scanned PDFs.",
+      "description": "What a question PDF should look like, why the √ mark isn't found, why formulas show up as pictures, and what to do with scanned PDFs.",
       "inLanguage": "en",
       "datePublished": "2026-12-09",
       "dateModified": "2026-12-09",
@@ -106,7 +106,16 @@ try { var th = localStorage.getItem('examprep_theme');
       <a href="../../../?lang=en" class="doc-nav__tool">Tool</a>
     </nav>
     <div class="tools">
-      <nav class="doc-langs" aria-label="Language"><a href="../../../beledci/pdf-formati-ve-problemler/" lang="az" hreflang="az">AZ</a><a href="../../../ru/rukovodstva/format-pdf-i-problemy/" lang="ru" hreflang="ru">RU</a><a href="../../../en/guides/pdf-format-and-common-problems/" lang="en" hreflang="en" aria-current="true">EN</a></nav>
+      <div class="lang">
+        <button type="button" class="lang__btn" id="lang-btn" aria-expanded="false" aria-controls="lang-menu" aria-label="Language: English">
+          <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="lang__current">EN</span><svg class="icon lang__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <ul class="lang__menu" id="lang-menu" hidden>
+          <li><a class="lang__item" href="../../../beledci/pdf-formati-ve-problemler/" lang="az" hreflang="az" data-lang="az"><span class="lang__code">AZ</span><span class="lang__name">Azərbaycanca</span></a></li>
+          <li><a class="lang__item" href="../../../ru/rukovodstva/format-pdf-i-problemy/" lang="ru" hreflang="ru" data-lang="ru"><span class="lang__code">RU</span><span class="lang__name">Русский</span></a></li>
+          <li><a class="lang__item" href="../../../en/guides/pdf-format-and-common-problems/" lang="en" hreflang="en" data-lang="en" aria-current="true"><span class="lang__code">EN</span><span class="lang__name">English</span><svg class="icon lang__tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></a></li>
+        </ul>
+      </div>
       <button type="button" class="icon-btn" id="theme-btn" aria-label="Change theme"><svg class="icon only-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="icon only-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
     </div>
   </div>
@@ -167,8 +176,8 @@ try { var th = localStorage.getItem('examprep_theme');
 <h2>Scanned PDFs</h2>
 <p>PDFs that are photos or scans of paper have no text, only images. ExamPrep can't read them and says “No questions found”. To check, try selecting any word in the PDF: if you can't, the file is a scan. You'll need a text version of the file (ask your teacher or group).</p>
 
-<h2>Turning a Word file into a PDF</h2>
-<p>If the test bank is a .docx file, open it in Word and choose <strong>File → Save As → PDF</strong>. On a phone, Google Docs and Microsoft Word have “Share → as PDF”. PDFs made by printing (“Print → to PDF”) sometimes lose the text, so “Save As” is the safer way.</p>
+<h2>Word files</h2>
+<p>You don’t need to turn a Word file into a PDF: ExamPrep opens .docx files directly, including Word’s automatic numbering and ✓ symbols. Only the old .doc format isn’t supported; open it in Word and choose <strong>File → Save As → Word Document (.docx)</strong>.</p>
 
 <h2>Password-protected PDFs</h2>
 <p>PDFs that need a password to open can't be read. Save the file without a password and try again.</p>
@@ -190,14 +199,12 @@ try { var th = localStorage.getItem('examprep_theme');
         <h2 id="related-title">More guides</h2>
         <ul class="guide-list">
     <li><a class="guide-card" href="../../../en/guides/how-to-prepare-for-a-test-exam/">
-      <span class="guide-card__title">How to prepare for a university exam</span>
-      <span class="guide-card__text">A simple plan: split the test bank into ranges, practise 50 questions a day and review your mistakes the right way.</span>
-      <span class="guide-card__more">Read <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+      <h2 class="guide-card__title">How to prepare for a university exam</h2>
+      <span class="guide-card__text">A simple plan: split your questions into ranges, practise 50 questions a day and review your mistakes the right way.</span>
     </a></li>
     <li><a class="guide-card" href="../../../en/guides/turn-a-test-bank-pdf-into-a-quiz/">
-      <span class="guide-card__title">How to turn your questions into a practice test</span>
+      <h2 class="guide-card__title">How to turn your questions into a practice test</h2>
       <span class="guide-card__text">Step-by-step: from your file (PDF, Word, Excel or pasted text) to reviewing your results, on phone and computer.</span>
-      <span class="guide-card__more">Read <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
     </a></li></ul>
       </section>
   </article>
@@ -211,7 +218,7 @@ try { var th = localStorage.getItem('examprep_theme');
       <a href="../../../en/terms/">Terms of use</a>
       <a href="../../../en/contact/">Contact</a>
     </nav>
-    <p>ExamPrep Studio does not host any university test banks. Your PDF is read only on your device. · v1.6</p>
+    <p>ExamPrep Studio does not host any university test banks. Your PDF is read only on your device. · v1.7</p>
   </div>
 </footer>
 
@@ -224,11 +231,23 @@ document.getElementById('back-link').addEventListener('click', function (e) {
     if (ref && ref.origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); }
   } catch (err) {}
 });
+(function () {
+  var btn = document.getElementById('lang-btn'), menu = document.getElementById('lang-menu');
+  if (!btn) return;
+  function set(open) { menu.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  btn.addEventListener('click', function (e) { e.stopPropagation(); set(menu.hidden); if (!menu.hidden) menu.querySelector('a').focus(); });
+  document.addEventListener('click', function (e) { if (!menu.hidden && !menu.contains(e.target)) set(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { set(false); btn.focus(); } });
+  menu.addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-lang]');
+    if (a) { try { localStorage.setItem('examprep_lang', a.getAttribute('data-lang')); } catch (err) {} }
+  });
+})();
 document.getElementById('theme-btn').addEventListener('click', function () {
   var dark = document.documentElement.classList.toggle('dark');
   try { localStorage.setItem('examprep_theme', dark ? 'dark' : 'light'); } catch (e) {}
 });
 </script>
-<script src="../../../ads.js?v=1.6" defer></script>
+<script src="../../../ads.js?v=1.7" defer></script>
 </body>
 </html>

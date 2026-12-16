@@ -38,7 +38,7 @@ try { var th = localStorage.getItem('examprep_theme');
 <link rel="apple-touch-icon" href="../../icon/apple-touch-icon.png">
 <link rel="manifest" href="../../manifest.webmanifest">
 <link rel="preload" href="../../assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../assets/css/styles.css?v=1.6">
+<link rel="stylesheet" href="../../assets/css/styles.css?v=1.7">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8544355391343388" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -84,7 +84,16 @@ try { var th = localStorage.getItem('examprep_theme');
       <a href="../../?lang=ru" class="doc-nav__tool">Инструмент</a>
     </nav>
     <div class="tools">
-      <nav class="doc-langs" aria-label="Язык"><a href="../../mexfilik-siyaseti/" lang="az" hreflang="az">AZ</a><a href="../../ru/konfidencialnost/" lang="ru" hreflang="ru" aria-current="true">RU</a><a href="../../en/privacy/" lang="en" hreflang="en">EN</a></nav>
+      <div class="lang">
+        <button type="button" class="lang__btn" id="lang-btn" aria-expanded="false" aria-controls="lang-menu" aria-label="Язык: Русский">
+          <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="lang__current">RU</span><svg class="icon lang__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <ul class="lang__menu" id="lang-menu" hidden>
+          <li><a class="lang__item" href="../../mexfilik-siyaseti/" lang="az" hreflang="az" data-lang="az"><span class="lang__code">AZ</span><span class="lang__name">Azərbaycanca</span></a></li>
+          <li><a class="lang__item" href="../../ru/konfidencialnost/" lang="ru" hreflang="ru" data-lang="ru" aria-current="true"><span class="lang__code">RU</span><span class="lang__name">Русский</span><svg class="icon lang__tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></a></li>
+          <li><a class="lang__item" href="../../en/privacy/" lang="en" hreflang="en" data-lang="en"><span class="lang__code">EN</span><span class="lang__name">English</span></a></li>
+        </ul>
+      </div>
       <button type="button" class="icon-btn" id="theme-btn" aria-label="Сменить тему"><svg class="icon only-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="icon only-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
     </div>
   </div>
@@ -171,7 +180,7 @@ try { var th = localStorage.getItem('examprep_theme');
       <a href="../../ru/usloviya/">Условия использования</a>
       <a href="../../ru/kontakty/">Контакты</a>
     </nav>
-    <p>ExamPrep Studio не хранит тестовые базы университетов. Ваш PDF читается только на вашем устройстве. · v1.6</p>
+    <p>ExamPrep Studio не хранит тестовые базы университетов. Ваш PDF читается только на вашем устройстве. · v1.7</p>
   </div>
 </footer>
 
@@ -184,11 +193,23 @@ document.getElementById('back-link').addEventListener('click', function (e) {
     if (ref && ref.origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); }
   } catch (err) {}
 });
+(function () {
+  var btn = document.getElementById('lang-btn'), menu = document.getElementById('lang-menu');
+  if (!btn) return;
+  function set(open) { menu.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  btn.addEventListener('click', function (e) { e.stopPropagation(); set(menu.hidden); if (!menu.hidden) menu.querySelector('a').focus(); });
+  document.addEventListener('click', function (e) { if (!menu.hidden && !menu.contains(e.target)) set(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { set(false); btn.focus(); } });
+  menu.addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-lang]');
+    if (a) { try { localStorage.setItem('examprep_lang', a.getAttribute('data-lang')); } catch (err) {} }
+  });
+})();
 document.getElementById('theme-btn').addEventListener('click', function () {
   var dark = document.documentElement.classList.toggle('dark');
   try { localStorage.setItem('examprep_theme', dark ? 'dark' : 'light'); } catch (e) {}
 });
 </script>
-<script src="../../ads.js?v=1.6" defer></script>
+<script src="../../ads.js?v=1.7" defer></script>
 </body>
 </html>
