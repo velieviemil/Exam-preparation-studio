@@ -626,28 +626,35 @@ function getQImgs(item) {
   if (!item.imageMode || !imgStore || imgStore.fileName !== item.fileName) return null;
   return imgStore.map[item.originalId] || null;
 }
-function imgTag(im, zoom) {
+function imgTag(im, zoom, alt) {
   if (!im) return '';
-  return `<img src="${im.u}" alt="" draggable="false" ${zoom ? `onclick="zoomImg(this)" title="${escapeHtml(t('img.enlarge'))}"` : ''} class="q-img${zoom ? ' q-img--zoom' : ''}" style="width:${Math.round(im.w * 1.35)}px">`;
+  const img = `<img src="${im.u}" alt="${escapeHtml(alt || t('img.question'))}" draggable="false" class="q-img${zoom ? ' q-img--zoom' : ''}" style="width:${Math.round(im.w * 1.35)}px">`;
+  if (!zoom) return img;
+  return `<button type="button" class="q-img-btn" onclick="zoomImg(this.querySelector('img'), this)" aria-label="${escapeHtml(t('img.enlarge'))}">${img}</button>`;
 }
 // Tap the question picture to view it larger (handy on phones). Tap again to close.
-function zoomImg(el) {
+function zoomImg(el, opener) {
   const o = document.createElement('div');
   o.className = 'zoom';
+  o.setAttribute('role', 'dialog');
+  o.setAttribute('aria-modal', 'true');
+  o.setAttribute('aria-label', t('img.question'));
+  o.tabIndex = -1;
   const i = document.createElement('img');
   i.src = el.src;
-  i.alt = '';
+  i.alt = el.alt || '';
   i.onload = () => { i.style.width = Math.min(window.innerWidth * 0.94, i.naturalWidth * 1.6) + 'px'; };
   o.appendChild(i);
-  const close = () => { o.remove(); document.removeEventListener('keydown', esc); };
+  const close = () => { o.remove(); document.removeEventListener('keydown', esc); if (opener) opener.focus(); };
   function esc(e) { if (e.key === 'Escape') close(); }
   o.onclick = close;
   document.addEventListener('keydown', esc);
   document.body.appendChild(o);
+  o.focus();
 }
 function stemHtml(q) { return q.stemImg ? imgTag(q.stemImg, true) : escapeHtml(q.question); }
 function optHtml(o) {
-  if (o.img) return imgTag(o.img);
+  if (o.img) return imgTag(o.img, false, t('img.option', { l: o.letter }));
   return o.text ? escapeHtml(o.text) : `<span class="muted">${escapeHtml(t('opt.imgMissing'))}</span>`;
 }
 
@@ -750,7 +757,7 @@ const GUIDES = {
     { path: 'ru/rukovodstva/format-pdf-i-problemy/', title: 'Формат PDF: частые проблемы', text: 'Что делать, если не находится √, формулы пустые или вопрос пропущен.' },
   ] },
   en: { index: 'en/guides/', items: [
-    { path: 'en/guides/how-to-prepare-for-a-test-exam/', title: 'How to prepare for a university exam', text: 'A simple plan: split the test bank into ranges, practise 50 questions a day and review your mistakes the right way.' },
+    { path: 'en/guides/how-to-prepare-for-a-test-exam/', title: 'How to prepare for a university exam', text: 'A simple plan: split your questions into ranges, practise 50 questions a day and review your mistakes the right way.' },
     { path: 'en/guides/turn-a-test-bank-pdf-into-a-quiz/', title: 'How to turn your questions into a practice test', text: 'Step-by-step: from your file (PDF, Word, Excel or pasted text) to reviewing your results, on phone and computer.' },
     { path: 'en/guides/pdf-format-and-common-problems/', title: 'PDF format: common problems', text: 'What to do if the √ isn\'t found, formulas look empty or a question was skipped.' },
   ] },
@@ -885,17 +892,18 @@ function dropZone(compact) {
       <span class="drop__cta">
         ${icon('upload')}
         <span>
-          <span class="drop__title">${escapeHtml(compact ? t('loaded.replace') : t('drop.title'))}</span>
+          <span class="drop__title">${compact ? escapeHtml(t('loaded.replace')) : `<span class="only-fine">${escapeHtml(t('drop.title'))}</span><span class="only-coarse">${escapeHtml(t('drop.titleTouch'))}</span>`}</span>
           <span class="drop__sub">${escapeHtml(t('drop.sub'))}</span>
         </span>
       </span>
     </label>
     <input type="file" accept="${ACCEPT_TYPES}" id="pdf-input" class="sr-only" aria-label="${escapeHtml(t('drop.label'))}">
     ${paste}
+    ${compact && state.lastPdf ? `
     <label class="check">
       <input type="checkbox" id="force-img" ${state.forceImages ? 'checked' : ''} onchange="toggleForceImages(this.checked)">
       <span>${escapeHtml(t('force.label'))}</span>
-    </label>`;
+    </label>` : ''}`;
 }
 
 function renderInfoPanel() {
@@ -916,14 +924,17 @@ function renderInfoPanel() {
       <section class="section" aria-labelledby="format-title">
         <h2 class="section__title" id="format-title">${escapeHtml(t('format.title'))}</h2>
         <p class="muted format__lead">${escapeHtml(t('format.lead'))}</p>
-        <div class="formats">
-          ${t('format.items').map(([title, text, sample]) => `
-            <figure class="format">
-              <figcaption><span class="format__title">${escapeHtml(title)}</span><span class="muted small">${escapeHtml(text)}</span></figcaption>
-              <pre>${sample}</pre>
-            </figure>`).join('')}
-        </div>
-        <ul class="rules format__rules">${t('format.rules').map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul>
+        <details class="fold">
+          <summary class="fold__sum">${escapeHtml(t('format.show', { n: t('format.items').length }))}${icon('chevron', 'fold__chev')}</summary>
+          <div class="formats">
+            ${t('format.items').map(([title, text, sample]) => `
+              <figure class="format">
+                <figcaption><span class="format__title">${escapeHtml(title)}</span><span class="muted small">${escapeHtml(text)}</span></figcaption>
+                <pre>${sample}</pre>
+              </figure>`).join('')}
+          </div>
+          <ul class="rules format__rules">${t('format.rules').map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul>
+        </details>
       </section>
 
       <section class="section byo" aria-labelledby="byo-title">
@@ -944,13 +955,12 @@ function renderInfoPanel() {
       <section class="section" aria-labelledby="guides-title">
         <div class="row-between section__headrow">
           <h2 class="section__title" id="guides-title">${escapeHtml(t('guides.title'))}</h2>
-          <a class="link-more" href="./${guidesFor().index}"${keepOpen()}>${escapeHtml(t('guides.all'))}${icon('right')}</a>
+          <a class="link-more" href="./${guidesFor().index}"${keepOpen()}>${escapeHtml(t('guides.all'))}</a>
         </div>
         <ul class="guide-list">
           ${guidesFor().items.map(g => `<li><a class="guide-card" href="./${g.path}"${keepOpen()}>
-            <span class="guide-card__title">${escapeHtml(g.title)}</span>
+            <h3 class="guide-card__title">${escapeHtml(g.title)}</h3>
             <span class="guide-card__text">${escapeHtml(g.text)}</span>
-            <span class="guide-card__more">${escapeHtml(t('guides.read'))}${icon('right')}</span>
           </a></li>`).join('')}
         </ul>
       </section>
@@ -1270,7 +1280,7 @@ function renderQuiz() {
     <div class="progress" role="progressbar" aria-valuemin="1" aria-valuemax="${total}" aria-valuenow="${state.currentIdx + 1}">
       <span style="width:${pct}%"></span>
     </div>
-    <div class="quiz__stem">${stemHtml(q)}</div>
+    <h1 class="quiz__stem">${stemHtml(q)}</h1>
     <div class="options" role="group" aria-label="${escapeHtml(t('quiz.options'))}">
       ${q.options.map(opt => {
         const right = answerRevealed && opt.letter === q.answer;
@@ -1328,25 +1338,23 @@ function scoreBlock(correct, total, pct, timeStr) {
 
 function resultList(items) {
   // CRUCIAL SORTING RULE: wrong answers first, correct answers after.
-  const sortedItems = [...items].sort((a, b) => {
-    if (a.isCorrect === b.isCorrect) return 0;
-    return a.isCorrect ? 1 : -1;
-  });
-  const total = items.length;
-  const wrongCount = sortedItems.filter(i => !i.isCorrect).length;
-
-  return sortedItems.map((item, idx) => {
-    const isFirstCorrect = item.isCorrect && idx === wrongCount;
-    const header = idx === 0 && wrongCount > 0
-      ? `<h2 class="list-head list-head--bad">${icon('x')}${escapeHtml(t('res.wrongHead', { n: wrongCount }))}</h2>`
-      : (idx === 0 && wrongCount === 0
-        ? `<h2 class="list-head list-head--ok">${icon('check')}${escapeHtml(t('res.allRight'))}</h2>`
-        : '');
-    const correctHeader = isFirstCorrect && wrongCount > 0
-      ? `<h2 class="list-head list-head--ok">${icon('check')}${escapeHtml(t('res.rightHead', { n: total - wrongCount }))}</h2>`
-      : '';
-    return header + correctHeader + renderResultItem(item);
-  }).join('');
+  // Mistakes stay open; correct answers fold away so the page stays short.
+  const wrong = items.filter(i => !i.isCorrect);
+  const right = items.filter(i => i.isCorrect);
+  let html = '';
+  if (wrong.length) {
+    html += `<h2 class="list-head list-head--bad">${icon('x')}${escapeHtml(t('res.wrongHead', { n: wrong.length }))}</h2>`;
+    html += wrong.map(renderResultItem).join('');
+  }
+  if (right.length) {
+    const label = wrong.length ? t('res.rightHead', { n: right.length }) : t('res.allRight');
+    html += `
+      <details class="results__more">
+        <summary class="list-head list-head--ok">${icon('check')}<span>${escapeHtml(label)}</span>${icon('chevron', 'results__chev')}</summary>
+        ${right.map(renderResultItem).join('')}
+      </details>`;
+  }
+  return html;
 }
 
 function renderResults() {
@@ -1469,8 +1477,14 @@ function renderReview() {
 /* ════════════════════════════════════════════════════════════════════════
    ACTIONS
    ════════════════════════════════════════════════════════════════════════ */
+function clearToasts() {
+  const wrap = document.getElementById('toasts');
+  if (wrap) wrap.textContent = '';
+}
+
 function setView(v) {
   const changed = state.view !== v;
+  if (changed) clearToasts();
   state.view = v;
   render();
   if (changed) window.scrollTo(0, 0);
@@ -1518,6 +1532,7 @@ function toggleTheme() {
 function toggleForceImages(v) {
   state.forceImages = !!v;
   prefSet('examprep_force_images', v ? '1' : '0');
+  if (state.lastPdf) handleFile(state.lastPdf);   // read the same PDF again in the new mode
 }
 
 function toggleSkippedLog() {
@@ -1586,6 +1601,7 @@ async function handleFile(file) {
     toast(t('err.notSupported'), 'error'); return;
   }
   if (isPdf && !window.pdfjsLib) { toast(t('err.pdfLib'), 'error'); return; }
+  state.lastPdf = isPdf ? file : null;
 
   state.loading = true;
   state.loadingText = t('loading.reading');
@@ -1816,7 +1832,6 @@ function finishExam() {
   state.reviewData = review;
   clearDraft();
   setView('results');
-  toast(t('ok.saved'), 'success');
 }
 
 function buildReviewData() {
