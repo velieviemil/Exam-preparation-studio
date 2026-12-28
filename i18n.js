@@ -95,6 +95,7 @@ const STRINGS = {
     'fmt.answer-key': 'Format: sonda cavab açarı',
     'fmt.lettered': 'Format: A) B) C) cavablarla',
     'fmt.checkmark': 'Format: • / √ siyahısı',
+    'fmt.marked': 'Format: rənglənmiş və ya qalın cavablar',
     'paste.fileName': 'Yapışdırılmış suallar',
     'paste.empty': 'Əvvəlcə sualları yapışdır.',
     'paste.cancel': 'Ləğv et',
@@ -114,6 +115,11 @@ const STRINGS = {
       'Cavab sətri olan variantlar',
       'A) B) C) … sonra “Cavab: B”. Moodle-un Aiken formatı da.',
       'Ən böyük planet hansıdır?\nA) Mars\n<b>B) Yupiter</b>\nC) Venera\nCavab: B',
+    ],
+      [
+      'Rənglənmiş və ya qalın cavab (PDF)',
+      'Düzgün variant yaşıl, sarı və ya başqa fonda, qalın, yaxud başqa rəngdə yazılıb.',
+      'Ən böyük planet hansıdır?\nA) Mars\n<mark>B) Yupiter</mark>\nC) Venera',
     ],
       [
       'Sonda cavab açarı',
@@ -345,6 +351,7 @@ const STRINGS = {
     'fmt.answer-key': 'Формат: ключ ответов в конце',
     'fmt.lettered': 'Формат: A) B) C) с ответами',
     'fmt.checkmark': 'Формат: список • / √',
+    'fmt.marked': 'Формат: ответы выделены цветом или жирным',
     'paste.fileName': 'Вставленные вопросы',
     'paste.empty': 'Сначала вставьте вопросы.',
     'paste.cancel': 'Отмена',
@@ -359,6 +366,11 @@ const STRINGS = {
       'Варианты со строкой ответа',
       'A) B) C) … затем «Ответ: B». Также формат Aiken из Moodle.',
       'Какая планета самая большая?\nA) Марс\n<b>B) Юпитер</b>\nC) Венера\nОтвет: B',
+    ],
+      [
+      'Ответ выделен цветом или жирным (PDF)',
+      'Верный вариант на зелёном, жёлтом или другом фоне, жирный или другого цвета.',
+      'Какая планета самая большая?\nA) Марс\n<mark>B) Юпитер</mark>\nC) Венера',
     ],
       [
       'Ключ ответов в конце',
@@ -595,6 +607,7 @@ const STRINGS = {
     'fmt.answer-key': 'Format: answer key at the end',
     'fmt.lettered': 'Format: A) B) C) with answers',
     'fmt.checkmark': 'Format: • / √ list',
+    'fmt.marked': 'Format: highlighted or bold answers',
     'paste.fileName': 'Pasted questions',
     'paste.empty': 'Paste some questions first.',
     'paste.cancel': 'Cancel',
@@ -609,6 +622,11 @@ const STRINGS = {
       'Options with an answer line',
       'A) B) C) … then “Answer: B”. Also Moodle’s Aiken format.',
       'Which planet is the largest?\nA) Mars\n<b>B) Jupiter</b>\nC) Venus\nAnswer: B',
+    ],
+      [
+      'Highlighted or bold answer (PDF)',
+      'The correct option has a green, yellow or other background, is bold, or is another colour.',
+      'Which planet is the largest?\nA) Mars\n<mark>B) Jupiter</mark>\nC) Venus',
     ],
       [
       'Answer key at the end',
