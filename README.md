@@ -1,4 +1,4 @@
-# ExamPrep Studio
+# Exam Preparation Studio
 
 Turn any questions into practice tests, right in the browser: PDF, Word (.docx), Excel (.xlsx), CSV, text files or pasted text.
 Live: https://exampreparationstudio.online/ (hosted on Cloudflare, domain at Hostinger)

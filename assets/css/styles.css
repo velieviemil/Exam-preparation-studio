@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════════════
-   ExamPrep Studio — styles
+   Exam Preparation Studio — styles
    Hand-written, mobile-first. No framework.
    Sections: 1 fonts · 2 tokens · 3 base · 4 layout · 5 components · 6 views
              7 feedback (toast, banner, zoom) · 8 breakpoints · 9 motion
@@ -178,6 +178,16 @@ body:not([data-view="upload"]) .page { max-width: calc(var(--reading) + 2 * var(
   font-size: var(--fs-xs); font-weight: 600; color: var(--muted);
   padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px;
 }
+/* The full name needs room: two lines on phones, one line on wide screens */
+.brand__name { line-height: 1.15; }
+.brand__name span { white-space: nowrap; }
+@media (max-width: 1099px) {
+  .brand__name { font-size: .84rem; }
+  .brand__name span { display: block; }
+}
+@media (max-width: 559px) { .brand__ver { display: none; } }
+@media (min-width: 360px) { .brand__name { white-space: nowrap; } }
+@media (min-width: 880px) and (max-width: 1099px) { .brand__ver { display: none; } }
 
 .tabs { display: none; }   /* desktop only, see breakpoints */
 .tools { display: flex; align-items: center; gap: var(--s2); }

@@ -9,7 +9,7 @@ try { var th = localStorage.getItem('examprep_theme');
   if (th !== 'dark' && th !== 'light') th = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   if (th === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
 </script>
-<title>Question PDF format and common problems | ExamPrep Studio</title>
+<title>Question PDF format and common problems | Exam Preparation Studio</title>
 <meta name="description" content="What a question PDF should look like, why the √ mark isn't found, why formulas show up as pictures, and what to do with scanned PDFs.">
 <link rel="canonical" href="https://exampreparationstudio.online/en/guides/pdf-format-and-common-problems/">
 <link rel="alternate" hreflang="az" href="https://exampreparationstudio.online/beledci/pdf-formati-ve-problemler/">
@@ -21,8 +21,8 @@ try { var th = localStorage.getItem('examprep_theme');
 <meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="ExamPrep Studio">
-<meta property="og:title" content="Question PDF format and common problems | ExamPrep Studio">
+<meta property="og:site_name" content="Exam Preparation Studio">
+<meta property="og:title" content="Question PDF format and common problems | Exam Preparation Studio">
 <meta property="og:description" content="What a question PDF should look like, why the √ mark isn't found, why formulas show up as pictures, and what to do with scanned PDFs.">
 <meta property="og:url" content="https://exampreparationstudio.online/en/guides/pdf-format-and-common-problems/">
 <meta property="og:image" content="https://exampreparationstudio.online/og-image.png">
@@ -30,7 +30,7 @@ try { var th = localStorage.getItem('examprep_theme');
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Question PDF format and common problems | ExamPrep Studio">
+<meta name="twitter:title" content="Question PDF format and common problems | Exam Preparation Studio">
 <meta name="twitter:description" content="What a question PDF should look like, why the √ mark isn't found, why formulas show up as pictures, and what to do with scanned PDFs.">
 <meta name="twitter:image" content="https://exampreparationstudio.online/og-image.png">
 <link rel="icon" href="../../../favicon.ico" sizes="48x48">
@@ -38,7 +38,7 @@ try { var th = localStorage.getItem('examprep_theme');
 <link rel="apple-touch-icon" href="../../../icon/apple-touch-icon.png">
 <link rel="manifest" href="../../../manifest.webmanifest">
 <link rel="preload" href="../../../assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../../assets/css/styles.css?v=1.9">
+<link rel="stylesheet" href="../../../assets/css/styles.css?v=2.0">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8544355391343388" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -78,12 +78,14 @@ try { var th = localStorage.getItem('examprep_theme');
       "mainEntityOfPage": "https://exampreparationstudio.online/en/guides/pdf-format-and-common-problems/",
       "author": {
         "@type": "Organization",
-        "name": "ExamPrep Studio",
+        "@id": "https://exampreparationstudio.online/#organization",
+        "name": "Exam Preparation Studio",
         "url": "https://exampreparationstudio.online/"
       },
       "publisher": {
         "@type": "Organization",
-        "name": "ExamPrep Studio",
+        "@id": "https://exampreparationstudio.online/#organization",
+        "name": "Exam Preparation Studio",
         "logo": {
           "@type": "ImageObject",
           "url": "https://exampreparationstudio.online/icon/icon-512.png"
@@ -99,7 +101,7 @@ try { var th = localStorage.getItem('examprep_theme');
   <div class="topbar__inner">
     <a class="brand" href="../../../?lang=en">
       <img class="brand__mark" src="../../../icon/icon-64.png" width="32" height="32" alt="">
-      <span class="brand__name">ExamPrep</span>
+      <span class="brand__name">Exam Preparation <span>Studio</span></span>
     </a>
     <nav class="doc-nav" aria-label="Site">
       <a href="../../../en/guides/">Guides</a>
@@ -122,7 +124,7 @@ try { var th = localStorage.getItem('examprep_theme');
 </header>
 
 <main class="page page--doc">
-  <a class="back-link" id="back-link" href="../../../?lang=en"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"/></svg>Back to ExamPrep</a>
+  <a class="back-link" id="back-link" href="../../../?lang=en"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"/></svg>Back to Exam Preparation Studio</a>
   <nav class="crumbs" aria-label="Breadcrumb">
     <ol><li><a href="../../../?lang=en">Home</a></li><li><a href="../../../en/guides/">Guides</a></li><li aria-current="page">PDF format</li></ol>
   </nav>
@@ -134,7 +136,7 @@ try { var th = localStorage.getItem('examprep_theme');
     </header>
     <div class="doc__body">
 <h2>What the right format looks like</h2>
-<p>ExamPrep Studio recognises questions by the • and √ marks. The question text comes first, then the options. Wrong options start with • and the correct one with √:</p>
+<p>Exam Preparation Studio recognises questions by the • and √ marks. The question text comes first, then the options. Wrong options start with • and the correct one with √:</p>
 <pre class="doc__pre">Cinayət hüququnda termin nəyi bildirir?
 1. Latınca "delictum" sözündən yaranıb
 2. Hüquqazidd əməli bildirir
@@ -218,8 +220,10 @@ try { var th = localStorage.getItem('examprep_theme');
       <a href="../../../en/privacy/">Privacy policy</a>
       <a href="../../../en/terms/">Terms of use</a>
       <a href="../../../en/contact/">Contact</a>
+      <a href="https://www.instagram.com/exam.preparation.studio/" rel="me noopener" target="_blank">Instagram</a>
+      <a href="https://www.youtube.com/@exampreparationstudio" rel="me noopener" target="_blank">YouTube</a>
     </nav>
-    <p>ExamPrep Studio does not host any university test banks. Your PDF is read only on your device. · v1.9</p>
+    <p>Exam Preparation Studio does not host any university test banks. Your PDF is read only on your device. · v2.0</p>
   </div>
 </footer>
 
@@ -249,6 +253,6 @@ document.getElementById('theme-btn').addEventListener('click', function () {
   try { localStorage.setItem('examprep_theme', dark ? 'dark' : 'light'); } catch (e) {}
 });
 </script>
-<script src="../../../ads.js?v=1.9" defer></script>
+<script src="../../../ads.js?v=2.0" defer></script>
 </body>
 </html>

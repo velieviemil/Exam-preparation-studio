@@ -21,29 +21,34 @@ const home = readFileSync(join(ROOT, 'index.html'), 'utf8');
 const SITE = home.match(/<link rel="canonical" href="([^"]+)"/)[1];         // ends with /
 const VERSION = home.match(/const APP_VERSION = '([^']+)'/)[1];
 const ADSENSE = (home.match(/adsbygoogle\.js\?client=(ca-pub-\d+)/) || [])[1] || '';
+// Official profiles: also listed as sameAs in index.html and in script.js (footer).
+const SOCIAL = [
+  { name: 'Instagram', url: 'https://www.instagram.com/exam.preparation.studio/' },
+  { name: 'YouTube', url: 'https://www.youtube.com/@exampreparationstudio' },
+];
 const TODAY = new Date().toISOString().slice(0, 10);
 
 const L = {
   az: { locale: 'az_AZ', home: 'Ana səhifə', guides: 'Bələdçilər', guidesPath: 'beledci/', tool: 'Alət', read: 'Oxu', other: 'Digər bələdçilər',
         updated: 'Yenilənib', readTime: n => `oxuma vaxtı ${n} dəq`, theme: 'Temanı dəyiş', crumbsLabel: 'Səhifə yolu', siteNav: 'Sayt',
         ctaTitle: 'Test PDF-ini indi sınağa çevir', ctaText: 'Pulsuzdur, qeydiyyat tələb etmir və PDF cihazından çıxmır.', ctaBtn: 'PDF seç',
-        privacy: 'Məxfilik siyasəti', terms: 'İstifadə şərtləri', contact: 'Əlaqə', more: 'Əlavə səhifələr', back: 'ExamPrep-ə qayıt',
+        privacy: 'Məxfilik siyasəti', terms: 'İstifadə şərtləri', contact: 'Əlaqə', more: 'Əlavə səhifələr', back: 'Exam Preparation Studio-ya qayıt',
         privacyPath: 'mexfilik-siyaseti/', termsPath: 'istifade-sertleri/', contactPath: 'elaqe/',
-        foot: 'ExamPrep Studio heç bir universitet test bazasını saxlamır. PDF faylın yalnız sənin cihazında oxunur.',
+        foot: 'Exam Preparation Studio heç bir universitet test bazasını saxlamır. PDF faylın yalnız sənin cihazında oxunur.',
         months: ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'], langs: 'Dil' },
   ru: { locale: 'ru_RU', home: 'Главная', guides: 'Руководства', guidesPath: 'ru/rukovodstva/', tool: 'Инструмент', read: 'Читать', other: 'Другие руководства',
         updated: 'Обновлено', readTime: n => `чтение ${n} мин`, theme: 'Сменить тему', crumbsLabel: 'Навигация', siteNav: 'Сайт',
         ctaTitle: 'Превратите тестовый PDF в пробный экзамен', ctaText: 'Бесплатно, без регистрации, PDF не покидает устройство.', ctaBtn: 'Выбрать PDF',
-        privacy: 'Политика конфиденциальности', terms: 'Условия использования', contact: 'Контакты', more: 'Другие страницы', back: 'Вернуться в ExamPrep',
+        privacy: 'Политика конфиденциальности', terms: 'Условия использования', contact: 'Контакты', more: 'Другие страницы', back: 'Вернуться в Exam Preparation Studio',
         privacyPath: 'ru/konfidencialnost/', termsPath: 'ru/usloviya/', contactPath: 'ru/kontakty/',
-        foot: 'ExamPrep Studio не хранит тестовые базы университетов. Ваш PDF читается только на вашем устройстве.',
+        foot: 'Exam Preparation Studio не хранит тестовые базы университетов. Ваш PDF читается только на вашем устройстве.',
         months: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'], langs: 'Язык' },
   en: { locale: 'en_US', home: 'Home', guides: 'Guides', guidesPath: 'en/guides/', tool: 'Tool', read: 'Read', other: 'More guides',
         updated: 'Updated', readTime: n => `${n} min read`, theme: 'Change theme', crumbsLabel: 'Breadcrumb', siteNav: 'Site',
         ctaTitle: 'Turn your test PDF into a practice exam now', ctaText: 'Free, no sign-up, and your PDF never leaves your device.', ctaBtn: 'Choose PDF',
-        privacy: 'Privacy policy', terms: 'Terms of use', contact: 'Contact', more: 'More pages', back: 'Back to ExamPrep',
+        privacy: 'Privacy policy', terms: 'Terms of use', contact: 'Contact', more: 'More pages', back: 'Back to Exam Preparation Studio',
         privacyPath: 'en/privacy/', termsPath: 'en/terms/', contactPath: 'en/contact/',
-        foot: 'ExamPrep Studio does not host any university test banks. Your PDF is read only on your device.',
+        foot: 'Exam Preparation Studio does not host any university test banks. Your PDF is read only on your device.',
         months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], langs: 'Language' },
 };
 
@@ -123,8 +128,8 @@ function page(p) {
     dateModified: p.updated,
     image: ogImage,
     mainEntityOfPage: url,
-    author: { '@type': 'Organization', name: 'ExamPrep Studio', url: SITE },
-    publisher: { '@type': 'Organization', name: 'ExamPrep Studio', logo: { '@type': 'ImageObject', url: SITE + 'icon/icon-512.png' } },
+    author: { '@type': 'Organization', '@id': SITE + '#organization', name: 'Exam Preparation Studio', url: SITE },
+    publisher: { '@type': 'Organization', '@id': SITE + '#organization', name: 'Exam Preparation Studio', logo: { '@type': 'ImageObject', url: SITE + 'icon/icon-512.png' } },
   });
   else ld.push({ '@type': 'WebPage', name: p.title, description: p.description, inLanguage: p.lang, url });
 
@@ -170,7 +175,7 @@ ${alts.length > 1 ? alts.map(a => `<link rel="alternate" hreflang="${a.lang}" hr
 <meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="${isGuide ? 'article' : 'website'}">
-<meta property="og:site_name" content="ExamPrep Studio">
+<meta property="og:site_name" content="Exam Preparation Studio">
 <meta property="og:title" content="${esc(p.title)}">
 <meta property="og:description" content="${esc(p.description)}">
 <meta property="og:url" content="${url}">
@@ -197,7 +202,7 @@ ${JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }, null, 2)}
   <div class="topbar__inner">
     <a class="brand" href="${base}${toolPath}">
       <img class="brand__mark" src="${base}icon/icon-64.png" width="32" height="32" alt="">
-      <span class="brand__name">ExamPrep</span>
+      <span class="brand__name">Exam Preparation <span>Studio</span></span>
     </a>
     <nav class="doc-nav" aria-label="${T.siteNav}">
       <a href="${base}${T.guidesPath}"${isGuideIndex ? ' aria-current="page"' : ''}>${T.guides}</a>
@@ -246,6 +251,7 @@ ${body.trim()}
       <a href="${base}${T.privacyPath}">${T.privacy}</a>
       <a href="${base}${T.termsPath}">${T.terms}</a>
       <a href="${base}${T.contactPath}">${T.contact}</a>
+      ${SOCIAL.map(s => `<a href="${s.url}" rel="me noopener" target="_blank">${s.name}</a>`).join('\n      ')}
     </nav>
     <p>${T.foot} · v${VERSION}</p>
   </div>
