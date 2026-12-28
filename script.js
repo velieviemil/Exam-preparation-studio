@@ -731,6 +731,11 @@ if (draft && draft.quizQuestions && draft.quizQuestions.length > 0) {
 /* ════════════════════════════════════════════════════════════════════════
    RENDER
    ════════════════════════════════════════════════════════════════════════ */
+// Official profiles (also in index.html sameAs and tools/build-pages.mjs).
+const SOCIAL = [
+  { name: 'Instagram', url: 'https://www.instagram.com/exam.preparation.studio/' },
+  { name: 'YouTube', url: 'https://www.youtube.com/@exampreparationstudio' },
+];
 const GITHUB_URL = 'https://github.com/velieviemil/Exam-preparation-studio';
 
 // Problem reports are emailed to REPORT_EMAIL.
@@ -806,7 +811,7 @@ function render() {
       <div class="topbar__inner">
         <a class="brand" href="./" onclick="setView('upload'); return false;">
           <img class="brand__mark" src="./icon/icon-64.png" width="32" height="32" alt="">
-          <span class="brand__name">ExamPrep</span>
+          <span class="brand__name">Exam Preparation <span>Studio</span></span>
           <span class="brand__ver" title="${escapeHtml(t('ui.version'))}">v${APP_VERSION}</span>
         </a>
         <nav class="tabs" aria-label="${escapeHtml(t('nav.main'))}">
@@ -973,6 +978,7 @@ function renderInfoPanel() {
           <a href="./${(INFO_PAGES[LANG] || INFO_PAGES.az).privacy}"${keepOpen()}>${escapeHtml(t('footer.privacy'))}</a>
           <a href="./${(INFO_PAGES[LANG] || INFO_PAGES.az).terms}"${keepOpen()}>${escapeHtml(t('footer.terms'))}</a>
           <a href="./${(INFO_PAGES[LANG] || INFO_PAGES.az).contact}"${keepOpen()}>${escapeHtml(t('footer.contact'))}</a>
+          ${SOCIAL.map(s => `<a href="${s.url}" rel="me noopener" target="_blank">${s.name}</a>`).join('')}
         </nav>
         <span>${escapeHtml(t('footer.made'))}</span>
         <span><a href="#report">${escapeHtml(t('report.title'))}</a> · <a href="${GITHUB_URL}" rel="noopener" target="_blank">${escapeHtml(t('footer.source'))}</a> · v${APP_VERSION}</span>
@@ -1063,8 +1069,8 @@ async function sendReport(e) {
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
         ...(WEB3FORMS_KEY
-          ? { access_key: WEB3FORMS_KEY, subject: 'ExamPrep Studio: problem report', from_name: 'ExamPrep Studio', replyto: email }
-          : { _subject: 'ExamPrep Studio: problem report', _replyto: email, _template: 'table' }),
+          ? { access_key: WEB3FORMS_KEY, subject: 'Exam Preparation Studio: problem report', from_name: 'Exam Preparation Studio', replyto: email }
+          : { _subject: 'Exam Preparation Studio: problem report', _replyto: email, _template: 'table' }),
         email,
         message: msg,
         version: APP_VERSION,
@@ -1083,7 +1089,7 @@ async function sendReport(e) {
     report.status = 'failed';
     report.error = t('report.failed', { email: REPORT_EMAIL });
     report.mailto = 'mailto:' + REPORT_EMAIL
-      + '?subject=' + encodeURIComponent('ExamPrep Studio: problem report')
+      + '?subject=' + encodeURIComponent('Exam Preparation Studio: problem report')
       + '&body=' + encodeURIComponent(`${msg}\n\n—\nFrom: ${email}\nVersion: ${APP_VERSION}\nLanguage: ${LANG}\nBrowser: ${navigator.userAgent}`);
   }
   rerenderReport();

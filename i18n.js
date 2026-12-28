@@ -136,7 +136,7 @@ const STRINGS = {
     'format.show': v => `Nümunələrə bax (${v.n} format)`,
     'format.example': 'Nümunə',
     'byo.title': 'Öz suallarını gətir',
-    'byo.text': 'ExamPrep Studio heç bir imtahan və ya test bazası saxlamır. Sən istifadə etməyə icazən olan sualları açırsan (öz qeydlərin, müəllimin verdiyi məşq sualları və ya universitetin paylaşdığı keçmiş imtahanlar) və onlar brauzerinin içində oxunur. Sınaqların, qaralamaların və tarixçən yalnız bu cihazda qalır.',
+    'byo.text': 'Exam Preparation Studio heç bir imtahan və ya test bazası saxlamır. Sən istifadə etməyə icazən olan sualları açırsan (öz qeydlərin, müəllimin verdiyi məşq sualları və ya universitetin paylaşdığı keçmiş imtahanlar) və onlar brauzerinin içində oxunur. Sınaqların, qaralamaların və tarixçən yalnız bu cihazda qalır.',
     'faq.title': 'Tez-tez verilən suallar',
     'faq': [
       [
@@ -392,7 +392,7 @@ const STRINGS = {
     'format.show': v => `Показать примеры (форматов: ${v.n})`,
     'format.example': 'Пример',
     'byo.title': 'Только ваши вопросы',
-    'byo.text': 'ExamPrep Studio не хранит экзамены и тестовые базы. Вы открываете вопросы, которые вам можно использовать (свои конспекты, тренировочные вопросы от преподавателя или прошлые экзамены, которыми делится университет), и они читаются прямо в браузере. Тесты, черновики и история остаются на этом устройстве.',
+    'byo.text': 'Exam Preparation Studio не хранит экзамены и тестовые базы. Вы открываете вопросы, которые вам можно использовать (свои конспекты, тренировочные вопросы от преподавателя или прошлые экзамены, которыми делится университет), и они читаются прямо в браузере. Тесты, черновики и история остаются на этом устройстве.',
     'faq.title': 'Частые вопросы',
     'faq': [
       [
@@ -648,7 +648,7 @@ const STRINGS = {
     'format.show': v => `Show examples (${v.n} formats)`,
     'format.example': 'Example',
     'byo.title': 'Bring your own questions',
-    'byo.text': 'ExamPrep Studio doesn’t host any exams or test banks. You open questions you’re allowed to use (your own notes, practice questions from your teacher, or past papers your university shares), and they’re read inside your browser. Your quizzes, drafts and history stay on this device.',
+    'byo.text': 'Exam Preparation Studio doesn’t host any exams or test banks. You open questions you’re allowed to use (your own notes, practice questions from your teacher, or past papers your university shares), and they’re read inside your browser. Your quizzes, drafts and history stay on this device.',
     'faq.title': 'Questions',
     'faq': [
       [
