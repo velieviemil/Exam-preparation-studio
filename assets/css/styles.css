@@ -457,6 +457,7 @@ body[data-view="quiz"] .page { padding-bottom: var(--s5); }
 .format { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--s2); }
 .format figcaption { display: grid; gap: 2px; }
 .format__title { font-weight: 650; }
+.format mark { background: #c9efcf; color: #14532d; font-weight: 700; border-radius: 3px; padding: 0 3px; }
 .format pre {
   flex: 1; margin: 0; padding: var(--s3) var(--s4); border-radius: var(--r-md);
   background: var(--surface-2); border: 1px solid var(--line);

@@ -12,6 +12,7 @@
      A) B) C) + "Answer: B"  answer line under each question (also Aiken)
      A) B) C) + answer key   "Answers: 1-B 2-C …" at the end
      *B) / B) … *            correct option marked with an asterisk
+   PDFs only: A) B) C) with the correct option highlighted, bold or coloured.
    Tables (CSV / XLSX): a question column, option columns, an answer column.
    ════════════════════════════════════════════════════════════════════════ */
 const ImportFormats = (() => {
@@ -208,6 +209,206 @@ const ImportFormats = (() => {
     // Pick the result with the most questions that have a real answer, then the most questions.
     tries.sort((a, b) => answeredCount(b) - answeredCount(a) || b.length - a.length);
     return tries[0];
+  }
+
+  /* ── PDFs that mark the answer by LOOK: highlight, bold, text colour ─────
+     A) B) C) options where the correct one has a coloured background, bold text,
+     another text colour or a highlighter mark. Reads multi-column pages column by
+     column. Used only when the other PDF readers find too few answers. */
+  const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3],
+                         m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+  const at = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+
+  // Coloured boxes, highlighter annotations and the colour of each piece of text on a page.
+  async function pageMarks(page) {
+    const O = pdfjsLib.OPS, ops = await page.getOperatorList();
+    const boxes = [], shows = [], [vx0, vy0, vx1, vy1] = page.view, pageArea = (vx1 - vx0) * (vy1 - vy0);
+    const addBox = (xs, ys, color) => {
+      const b = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), color };
+      const area = (b.x1 - b.x0) * (b.y1 - b.y0);
+      if (area > 20 && b.y1 - b.y0 > 4 && area < pageArea * 0.25) boxes.push(b);
+    };
+    let g = { ctm: [1, 0, 0, 1, 0, 0], fill: '0,0,0' }, stack = [], rects = [];
+    let tm = [1, 0, 0, 1, 0, 0], lx = 0, ly = 0, leading = 0;
+    const push = () => stack.push({ ...g }), pop = () => { if (stack.length) g = stack.pop(); };
+    ops.fnArray.forEach((fn, i) => {
+      const a = ops.argsArray[i] || [];
+      switch (fn) {
+        case O.save: push(); break;
+        case O.restore: pop(); break;
+        case O.transform: g.ctm = mul(g.ctm, a); break;
+        case O.paintFormXObjectBegin: push(); if (a[0]) g.ctm = mul(g.ctm, a[0]); break;
+        case O.paintFormXObjectEnd: pop(); break;
+        case O.setFillRGBColor: g.fill = [a[0], a[1], a[2]].join(','); break;
+        case O.constructPath: {
+          const [kinds, c] = a; let k = 0, pts = [];
+          const endPath = () => { if (pts.length >= 4) rects.push(pts); pts = []; };
+          for (const op of kinds || []) {
+            if (op === O.rectangle) {
+              const [x, y, w, h] = [c[k], c[k + 1], c[k + 2], c[k + 3]]; k += 4;
+              rects.push([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
+            } else if (op === O.moveTo) { endPath(); pts.push([c[k], c[k + 1]]); k += 2; }
+            else if (op === O.lineTo) { pts.push([c[k], c[k + 1]]); k += 2; }
+            else if (op === O.curveTo) { pts.push([c[k + 4], c[k + 5]]); k += 6; }
+            else if (op === O.curveTo2 || op === O.curveTo3) { pts.push([c[k + 2], c[k + 3]]); k += 4; }
+          }
+          endPath();
+          break;
+        }
+        case O.fill: case O.eoFill: case O.fillStroke: case O.eoFillStroke:
+          if (g.fill.split(',').some(v => +v < 245)) {
+            for (const r of rects) { const q = r.map(([x, y]) => at(g.ctm, x, y)); addBox(q.map(v => v[0]), q.map(v => v[1]), g.fill); }
+          }
+          rects = []; break;
+        case O.stroke: case O.closeStroke: case O.endPath: rects = []; break;
+        case O.beginText: tm = [1, 0, 0, 1, 0, 0]; lx = ly = 0; break;
+        case O.setTextMatrix: tm = a.length === 6 ? [...a] : [...a[0]]; lx = ly = 0; break;
+        case O.setLeading: leading = a[0]; break;
+        case O.moveText: lx += a[0]; ly += a[1]; break;
+        case O.setLeadingMoveText: leading = -a[1]; lx += a[0]; ly += a[1]; break;
+        case O.nextLine: ly -= leading; break;
+        case O.showText: case O.showSpacedText: {
+          const [x, y] = at(mul(g.ctm, tm), lx, ly);
+          shows.push({ x, y, color: g.fill });
+          break;
+        }
+      }
+    });
+    try {
+      for (const an of await page.getAnnotations()) {
+        if (an.subtype !== 'Highlight') continue;
+        const color = an.color ? Array.from(an.color).join(',') : 'marker';
+        const quads = an.quadPoints && an.quadPoints.length ? an.quadPoints : null;
+        if (quads && quads[0].length) quads.forEach(q => addBox(q.map(v => v.x), q.map(v => v.y), color));
+        else addBox([an.rect[0], an.rect[2]], [an.rect[1], an.rect[3]], color);
+      }
+    } catch (e) { /* annotations are optional */ }
+    return { boxes, shows };
+  }
+
+  // Split a page's text into columns: an empty vertical strip with question text on both sides.
+  function splitColumns(items, x0, x1, depth = 0) {
+    if (depth > 1 || items.length < 16) return [items];
+    const startsList = its => toLines(its).filter(l => /^\s*\(?[Aa][).]\s/.test(l.text) || /^\s*\d{1,4}\s*[.)]\s*\S/.test(l.text)).length;
+    let best = null;
+    for (let f = 0.3; f <= 0.7; f += 0.01) {
+      const x = x0 + (x1 - x0) * f;
+      const cross = items.filter(i => i.x < x - 1 && i.x + i.w > x + 1).length;
+      const right = items.filter(i => i.x >= x - 1).length;
+      if (cross > items.length * 0.06 || right < items.length * 0.12 || items.length - right < items.length * 0.12) continue;
+      if (!best || cross < best.cross || (cross === best.cross && Math.abs(f - 0.5) < Math.abs(best.f - 0.5))) best = { x, f, cross };
+    }
+    if (!best) return [items];
+    const L = items.filter(i => i.x < best.x - 1), R = items.filter(i => i.x >= best.x - 1);
+    // "A) …   B) …" grids are one column; real columns start questions or option lists on both sides.
+    if (!startsList(L) || !startsList(R)) return [items];
+    return [...splitColumns(L, x0, best.x, depth + 1), ...splitColumns(R, best.x, x1, depth + 1)];
+  }
+
+  function toLines(items) {
+    const rows = [];
+    for (const it of [...items].sort((a, b) => b.y - a.y || a.x - b.x)) {
+      const row = rows.find(r => Math.abs(r.y - it.y) <= Math.max(1.5, Math.min(r.size, it.size) * 0.35));
+      if (row) row.items.push(it); else rows.push({ y: it.y, size: it.size, items: [it] });
+    }
+    return rows.sort((a, b) => b.y - a.y).map(r => {
+      r.items.sort((a, b) => a.x - b.x);
+      let text = '', end = null;
+      for (const it of r.items) {
+        if (end !== null && it.x - end > it.size * 0.18 && !/\s$/.test(text) && !/^\s/.test(it.str)) text += ' ';
+        text += it.str; end = it.x + it.w;
+      }
+      const main = r.items.reduce((a, b) => (b.w > a.w ? b : a));
+      return { text: text.replace(/\s+/g, ' ').trim(), x: r.items[0].x, x1: end, y: r.y, size: main.size,
+               font: main.font, bold: main.bold, color: main.color };
+    });
+  }
+
+  async function parseMarkedPDF(pdf) {
+    const lines = [];
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const page = await pdf.getPage(n);
+      const { boxes, shows } = await pageMarks(page);   // also loads the fonts, so their names are known
+      const tc = await page.getTextContent();
+      const fonts = {};
+      const fontOf = id => {
+        if (!fonts[id]) {
+          let name = '';
+          try { const f = page.commonObjs.get(id); name = (f && f.name) || ''; } catch (e) { /* unknown font */ }
+          name = name.replace(/^[A-Z]{6}\+/, '');
+          fonts[id] = { name: name || id, bold: /bold|black|heavy|semibold|demi/i.test(name) };
+        }
+        return fonts[id];
+      };
+      const items = tc.items.filter(i => i.str && i.str.trim() && i.transform).map(i => {
+        const x = i.transform[4], y = i.transform[5], f = fontOf(i.fontName);
+        const size = Math.hypot(i.transform[2], i.transform[3]) || i.height || 10;
+        let show = null;
+        for (const s of shows) if (Math.abs(s.y - y) < 1.5 && s.x <= x + 1.5 && (!show || s.x > show.x)) show = s;
+        return { str: i.str, x, y, w: i.width, size, font: f.name, bold: f.bold, color: show ? show.color : '' };
+      });
+      const [x0, y0, x1, y1] = page.view, topFirst = [...boxes].reverse();   // the box drawn last is the one you see
+      for (const col of splitColumns(items, x0, x1)) for (const l of toLines(col)) {
+        const edge = l.y > y1 - (y1 - y0) * 0.07 || l.y < y0 + (y1 - y0) * 0.07;
+        if (edge && /^[-–—\s]*\d{1,4}[-–—\s]*$/.test(l.text)) continue;      // page number
+        const mid = l.y + l.size * 0.3;
+        const box = topFirst.find(b => b.y0 <= mid && b.y1 >= mid && b.y1 - b.y0 < l.size * 8 &&
+          Math.min(b.x1, l.x1) - Math.max(b.x0, l.x) >= (l.x1 - l.x) * 0.4);
+        l.hi = box ? box.color : '';
+        lines.push(l);
+      }
+    }
+
+    // Questions: "12. text", then A) B) C) …; wrapped lines are joined, small print is dropped.
+    const qs = [], discarded = [];
+    let cur = null, lastNum = null;
+    const close = () => {
+      if (cur && cur.options.length >= 2) qs.push(cur);
+      else if (cur && cur.num != null) discarded.push({ id: discarded.length + 1, question: cur.stem.join(' ').slice(0, 200),
+                                                        optionCount: cur.options.length, options: cur.options.map(o => o.text) });
+      cur = null;
+    };
+    for (const l of lines) {
+      if (!l.text) continue;
+      const om = l.text.match(RX_OPTION), letter = om ? toLetter(om[2] || om[3]) : '';
+      const inOpts = cur && cur.options.length;
+      if (letter && cur && letter === LETTERS[cur.options.length]) {
+        cur.options.push({ letter, text: (om[4] || '').trim(), hi: l.hi, bold: l.bold, font: l.font, color: l.color, size: l.size, x: l.x });
+        continue;
+      }
+      const qm = l.text.match(/^\s*(?:(?:Sual|Question|Q|Вопрос|Soru)\s*)?(\d{1,4})\s*[.)]\s*(\S.*)$/iu);
+      const last = inOpts ? cur.options[cur.options.length - 1] : null;
+      if (qm) {
+        const num = +qm[1], next = lastNum == null || num === lastNum + 1;
+        if (!cur || (cur.num == null && !inOpts) || (inOpts >= 2 && (next || l.x < last.x - 1))) {
+          close(); cur = { num, stem: [qm[2]], options: [] }; lastNum = num; continue;
+        }
+      }
+      if (!cur) { cur = { num: null, stem: [l.text], options: [] }; continue; }
+      if (!inOpts) { cur.stem.push(l.text); continue; }
+      if (l.size < last.size * 0.88) continue;                               // source notes under a question
+      if (cur.num != null || l.x > last.x + 1 || /^[\p{Ll}(]/u.test(l.text)) { last.text = (last.text + ' ' + l.text).trim(); continue; }
+      close(); cur = { num: null, stem: [l.text], options: [] };
+    }
+    close();
+
+    // Which look marks the answer? One that most questions have on exactly one option.
+    const all = qs.flatMap(q => q.options);
+    const common = key => { const c = {}; all.forEach(o => { c[o[key]] = (c[o[key]] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a])[0]; };
+    const cf = common('font'), cc = common('color');
+    const signs = [...new Set(all.map(o => o.hi).filter(Boolean))].map(v => o => o.hi === v);
+    signs.push(o => !!o.hi);
+    if (common('bold') !== 'true') signs.push(o => o.bold);
+    [...new Set(all.map(o => o.color))].filter(v => v && v !== cc).forEach(v => signs.push(o => o.color === v));
+    [...new Set(all.map(o => o.font))].filter(v => v !== cf).forEach(v => signs.push(o => o.font === v));
+    const ranked = signs.map(f => ({ f, hits: qs.filter(q => q.options.filter(f).length === 1).length }))
+      .filter(r => r.hits >= Math.max(1, qs.length * 0.5)).sort((a, b) => b.hits - a.hits);
+    const out = qs.map(q => {
+      let answer = '';
+      for (const { f } of ranked) { const m = q.options.filter(f); if (m.length === 1) { answer = m[0].letter; break; } if (m.length > 1) break; }
+      return { question: q.stem.join(' ').trim(), options: q.options.map(o => ({ letter: o.letter, text: o.text })), answer };
+    });
+    return finish(out, { discarded, format: 'marked' });
   }
 
   /* ── Tables: CSV and Excel ─────────────────────────────────────────── */
@@ -434,5 +635,5 @@ const ImportFormats = (() => {
     throw new Error('unsupported');
   }
 
-  return { parseText, parseTable, parseCSV, parseFile, answeredCount };
+  return { parseText, parseTable, parseCSV, parseFile, parseMarkedPDF, answeredCount };
 })();

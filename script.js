@@ -1587,6 +1587,12 @@ async function parseAnyPDF(file, onProgress) {
   const lines = await extractLines(pdf);
   const alt = ImportFormats.parseText(lines.map(l => l.text).join('\n'));
   const altAnswered = ImportFormats.answeredCount(alt);
+  if (alt.length && altAnswered > answered && altAnswered >= alt.length * 0.5) return alt;
+  // Answers shown only by highlighting, bold or colour (also two-column pages).
+  try {
+    const marked = await ImportFormats.parseMarkedPDF(pdf);
+    if (ImportFormats.answeredCount(marked) > Math.max(answered, altAnswered)) return marked;
+  } catch (e) { console.warn('Marked-answer reader failed', e); }
   if (alt.length && (altAnswered > answered || (altAnswered === answered && alt.length > qs.length))) return alt;
   qs.format = 'checkmark';
   return qs;
